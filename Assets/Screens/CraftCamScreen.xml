@@ -24,6 +24,27 @@
 
       <CanvasWidget Size="0, 10" />
 
+      <StackPanelWidget Direction="Horizontal" HorizontalAlignment="Center">
+        <LabelWidget Text="Search:" VerticalAlignment="Center" />
+        <CanvasWidget Size="10, 0" />
+        <CanvasWidget Size="640, 60">
+          <BevelledRectangleWidget Style="{Styles/Area}" />
+          <TextBoxWidget Name="SearchBox" Size="620, 50" AutoSize="false" HorizontalAlignment="Center" VerticalAlignment="Center" />
+        </CanvasWidget>
+      </StackPanelWidget>
+
+      <CanvasWidget Size="0, 10" />
+
+      <StackPanelWidget Direction="Horizontal" HorizontalAlignment="Center">
+        <BevelledButtonWidget Style="{Styles/ButtonStyle_ArrowLeft}" Name="PreviousCategory" Margin="20, 0" VerticalAlignment="Center" />
+        <CanvasWidget Size="340, 60" VerticalAlignment="Center">
+          <LabelWidget Name="Category" HorizontalAlignment="Center" VerticalAlignment="Center" />
+        </CanvasWidget>
+        <BevelledButtonWidget Style="{Styles/ButtonStyle_ArrowRight}" Name="NextCategory" Margin="20, 0" VerticalAlignment="Center" />
+      </StackPanelWidget>
+
+      <CanvasWidget Size="0, 10" />
+
       <StackPanelWidget Direction="Vertical" Margin="20, 0">
         <CanvasWidget>
           <BevelledRectangleWidget Style="{Styles/Area}" />
