@@ -95,8 +95,8 @@ namespace CraftCam
 		public float m_modelScale = 1f;
 		public bool m_modelAtPreset = true;
 
-		public const string ExportDir = "app:/CraftCam/BlockIcons";
-		public const string CreaturesExportDir = "app:/CraftCam/Creatures";
+		public static readonly string ExportDir = ModsManager.ExternalPath + "/CraftCam/BlockIcons";
+		public static readonly string CreaturesExportDir = ModsManager.ExternalPath + "/CraftCam/Creatures";
 
 		public CraftCamScreen()
 		{
@@ -754,9 +754,9 @@ namespace CraftCam
 			{
 				Display.RenderTarget = previousRenderTarget;
 			}
-			if (!Storage.DirectoryExists("app:/CraftCam"))
+			if (!Storage.DirectoryExists(ModsManager.ExternalPath + "/CraftCam"))
 			{
-				Storage.CreateDirectory("app:/CraftCam");
+				Storage.CreateDirectory(ModsManager.ExternalPath + "/CraftCam");
 			}
 			if (!Storage.DirectoryExists(ExportDir))
 			{
@@ -784,8 +784,12 @@ namespace CraftCam
 					num++;
 				}
 			}
-			using (Stream stream = Storage.OpenFile(path, OpenFileMode.Create))
+			using (Stream stream = Storage.OpenFile(path, OpenFileMode.CreateOrOpen))
 			{
+				if (stream.CanSeek)
+				{
+					stream.SetLength(0L);
+				}
 				Image.Save(renderTarget.GetData(new Rectangle(0, 0, renderTarget.Width, renderTarget.Height)), stream, ImageFileFormat.Png, this.m_background == CraftCamBackground.Transparent, false);
 			}
 			return path;
@@ -834,9 +838,9 @@ namespace CraftCam
 			{
 				Display.RenderTarget = previousRenderTarget;
 			}
-			if (!Storage.DirectoryExists("app:/CraftCam"))
+			if (!Storage.DirectoryExists(ModsManager.ExternalPath + "/CraftCam"))
 			{
-				Storage.CreateDirectory("app:/CraftCam");
+				Storage.CreateDirectory(ModsManager.ExternalPath + "/CraftCam");
 			}
 			if (!Storage.DirectoryExists(CreaturesExportDir))
 			{
@@ -864,8 +868,12 @@ namespace CraftCam
 					num++;
 				}
 			}
-			using (Stream stream = Storage.OpenFile(path, OpenFileMode.Create))
+			using (Stream stream = Storage.OpenFile(path, OpenFileMode.CreateOrOpen))
 			{
+				if (stream.CanSeek)
+				{
+					stream.SetLength(0L);
+				}
 				Image.Save(renderTarget.GetData(new Rectangle(0, 0, renderTarget.Width, renderTarget.Height)), stream, ImageFileFormat.Png, this.m_background == CraftCamBackground.Transparent, false);
 			}
 			return path;
