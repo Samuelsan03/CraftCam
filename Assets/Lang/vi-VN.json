@@ -21,7 +21,8 @@
     "Trước bên trái"
   ],
     "12": "Camera: {0}",
-    "13": "{0}°"
+    "13": "{0}°",
+    "14": "Đã ẩn: {0}"
   },
   "ContentWidgets": {
     "CraftCamScreen": {

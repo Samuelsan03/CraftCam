@@ -21,7 +21,8 @@
       "Frente esquerda"
     ],
     "12": "Câmera: {0}",
-    "13": "{0}°"
+    "13": "{0}°",
+    "14": "Oculto: {0}"
   },
   "ContentWidgets": {
     "CraftCamScreen": {

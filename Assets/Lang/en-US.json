@@ -10,9 +10,17 @@
     "8": "{0} creatures",
     "9": "No creatures found",
     "10": "Exported {0} creatures:\n{1}",
-    "11": ["Front", "Front Right", "Right", "Back Right", "Back", "Back Left", "Left", "Front Left"],
+    "11": ["Front", 
+    "Front Right", 
+    "Right", 
+    "Back Right", 
+    "Back", 
+    "Back Left", 
+    "Left", 
+    "Front Left"],
     "12": "Camera: {0}",
-    "13": "{0}°"
+    "13": "{0}°",
+    "14": "Hidden: {0}"
   },
   "ContentWidgets": {
     "CraftCamScreen": {

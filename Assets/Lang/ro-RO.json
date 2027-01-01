@@ -20,7 +20,8 @@
     "Față-stânga"
   ],
     "12": "Cameră: {0}",
-    "13": "{0}°"
+    "13": "{0}°",
+    "14": "Ascuns: {0}"
   },
   "ContentWidgets": {
     "CraftCamScreen": {

@@ -21,7 +21,8 @@
       "Ön Sol"
     ],
     "12": "Kamera: {0}",
-    "13": "{0}°"
+    "13": "{0}°",
+    "14": "Gizli: {0}"
   },
   "ContentWidgets": {
     "CraftCamScreen": {
