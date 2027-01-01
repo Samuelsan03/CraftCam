@@ -486,9 +486,10 @@ namespace CraftCam
 						string[] array = displayName.Substring(1, displayName.Length - 2).Split(':', StringSplitOptions.RemoveEmptyEntries);
 						displayName = (array.Length > 1) ? LanguageControl.GetDatabase("DisplayName", array[1]) : string.Empty;
 					}
+					// Sin DisplayName es plantilla base, como la raya: no cuenta.
 					if (string.IsNullOrEmpty(displayName))
 					{
-						displayName = valuesDictionary.DatabaseObject.Name;
+						continue;
 					}
 					// Incluye los personajes ocultos (sin huevo o EggTypeIndex negativo), al final.
 					int order = int.MaxValue;
