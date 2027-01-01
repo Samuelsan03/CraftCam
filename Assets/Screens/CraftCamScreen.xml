@@ -13,18 +13,18 @@
       <CanvasWidget Size="0, 10" />
 
       <StackPanelWidget Direction="Horizontal">
-        <LabelWidget Name="ModeTitle" Text="[CraftCamScreen:1]" VerticalAlignment="Center" DropShadow="true" />
+        <LabelWidget Name="ModeTitle" Text="[CraftCamScreen:1]" VerticalAlignment="Center" DropShadow="true" Color="255, 190, 80" />
         <CanvasWidget Size="12, 0" />
         <LabelWidget Name="BlocksCount" VerticalAlignment="Center" FontScale="0.8" DropShadow="true" />
         <CanvasWidget Size="Infinity, 0" />
-        <BevelledButtonWidget Name="BlocksButton" Size="125, 50" FontScale="0.9" VerticalAlignment="Center" />
+        <BevelledButtonWidget Name="BlocksButton" Size="125, 50" FontScale="0.9" VerticalAlignment="Center" CenterColor="62, 60, 66" BevelColor="130, 118, 100" />
         <CanvasWidget Size="8, 0" />
-        <BevelledButtonWidget Name="CreaturesButton" Size="145, 50" FontScale="0.9" VerticalAlignment="Center" />
+        <BevelledButtonWidget Name="CreaturesButton" Size="145, 50" FontScale="0.9" VerticalAlignment="Center" CenterColor="62, 60, 66" BevelColor="130, 118, 100" />
         <CanvasWidget Size="12, 0" />
         <LabelWidget Text="[CraftCamScreen:2]" VerticalAlignment="Center" DropShadow="true" />
         <CanvasWidget Size="8, 0" />
         <CanvasWidget Size="290, 55">
-          <BevelledRectangleWidget Style="{Styles/Area}" />
+          <BevelledRectangleWidget CenterColor="38, 36, 40, 235" BevelColor="232, 163, 61, 130" BevelSize="2" RoundingRadius="8" />
           <TextBoxWidget Name="SearchBox" Size="270, 45" AutoSize="false" HorizontalAlignment="Center" VerticalAlignment="Center" />
         </CanvasWidget>
       </StackPanelWidget>
@@ -34,64 +34,72 @@
       <StackPanelWidget Direction="Horizontal">
 
         <CanvasWidget Name="CategoriesPanel" Size="260, Infinity">
-          <BevelledRectangleWidget Style="{Styles/Area}" />
-          <ListPanelWidget Name="CategoriesList" Direction="Vertical" Margin4="5, 48, 5, 5" ItemSize="44" SelectionColor="10, 70, 0, 90" />
-          <LabelWidget Text="[CraftCamScreen:3]" Margin="15, 8" FontScale="0.95" />
+          <BevelledRectangleWidget CenterColor="38, 36, 40, 235" BevelColor="232, 163, 61, 130" BevelSize="2" RoundingRadius="8" />
+          <ListPanelWidget Name="CategoriesList" Direction="Vertical" Margin4="5, 48, 5, 5" ItemSize="44" SelectionColor="232, 163, 61, 85" />
+          <LabelWidget Text="[CraftCamScreen:3]" Margin="15, 8" FontScale="0.95" Color="255, 190, 80" />
         </CanvasWidget>
 
         <CanvasWidget Size="15, 0" />
 
         <CanvasWidget Size="Infinity, Infinity">
-          <BevelledRectangleWidget Style="{Styles/Area}" />
-          <ListPanelWidget Name="BlocksList" Direction="Vertical" Margin="5, 3" ItemSize="64" SelectionColor="10, 70, 0, 90" />
-          <ListPanelWidget Name="CreaturesList" Direction="Vertical" Margin="5, 3" ItemSize="64" SelectionColor="10, 70, 0, 90" IsVisible="false" />
+          <BevelledRectangleWidget CenterColor="38, 36, 40, 235" BevelColor="232, 163, 61, 130" BevelSize="2" RoundingRadius="8" />
+          <ListPanelWidget Name="BlocksList" Direction="Vertical" Margin="5, 3" ItemSize="64" SelectionColor="232, 163, 61, 85" />
+          <ListPanelWidget Name="CreaturesList" Direction="Vertical" Margin="5, 3" ItemSize="64" SelectionColor="232, 163, 61, 85" IsVisible="false" />
         </CanvasWidget>
 
         <CanvasWidget Size="15, 0" />
 
         <CanvasWidget Size="380, Infinity">
-          <BevelledRectangleWidget Style="{Styles/Area}" />
+          <BevelledRectangleWidget CenterColor="38, 36, 40, 235" BevelColor="232, 163, 61, 130" BevelSize="2" RoundingRadius="8" />
+          <ScrollPanelWidget Direction="Vertical">
           <StackPanelWidget Direction="Vertical" Margin="15, 6">
-            <LabelWidget Text="[CraftCamScreen:4]" HorizontalAlignment="Center" FontScale="0.85" />
+            <LabelWidget Text="[CraftCamScreen:4]" HorizontalAlignment="Center" FontScale="0.85" Color="255, 190, 80" />
+            <CanvasWidget Size="0, 3" />
+            <BevelledRectangleWidget Size="120, 3" HorizontalAlignment="Center" CenterColor="232, 163, 61" BevelColor="232, 163, 61" BevelSize="0" ShadowColor="0, 0, 0, 0" />
             <CanvasWidget Size="0, 4" />
             <CanvasWidget Size="170, 170" HorizontalAlignment="Center">
-              <BevelledRectangleWidget Name="PreviewBackground" CenterColor="0, 0, 0, 140" BevelColor="255, 255, 255, 60" />
-              <BlockIconWidget Name="PreviewIcon" Size="155, 155" HorizontalAlignment="Center" VerticalAlignment="Center" />
-              <craftcam:CraftCamModelWidget Name="PreviewModel" Size="170, 170" HorizontalAlignment="Center" VerticalAlignment="Center" IsVisible="false" />
+              <BevelledRectangleWidget CenterColor="0, 0, 0, 0" BevelColor="232, 163, 61" BevelSize="3" RoundingRadius="8" ShadowColor="0, 0, 0, 0" />
+              <BevelledRectangleWidget Name="PreviewBackground" Margin4="6, 6, 6, 6" CenterColor="20, 20, 24, 170" BevelColor="255, 255, 255, 40" />
+              <BlockIconWidget Name="PreviewIcon" Size="142, 142" HorizontalAlignment="Center" VerticalAlignment="Center" />
+              <craftcam:CraftCamModelWidget Name="PreviewModel" Size="158, 158" HorizontalAlignment="Center" VerticalAlignment="Center" IsVisible="false" />
             </CanvasWidget>
             <CanvasWidget Size="0, 4" />
             <LabelWidget Name="BlockName" HorizontalAlignment="Center" FontScale="0.85" />
             <CanvasWidget Size="0, 8" />
             <StackPanelWidget Name="ModelPanel" Direction="Vertical" IsVisible="false">
               <StackPanelWidget Direction="Horizontal">
-                <BevelledButtonWidget Name="ViewButton" Size="260, 40" FontScale="0.7" />
+                <BevelledButtonWidget Name="ViewButton" Size="260, 40" FontScale="0.7" CenterColor="62, 60, 66" BevelColor="130, 118, 100" />
                 <CanvasWidget Size="6, 0" />
-                <BevelledButtonWidget Name="CenterButton" Size="84, 40" Text="[CraftCamScreen:8]" FontScale="0.75" />
+                <BevelledButtonWidget Name="CenterButton" Size="84, 40" Text="[CraftCamScreen:8]" FontScale="0.75" CenterColor="62, 60, 66" BevelColor="130, 118, 100" />
               </StackPanelWidget>
               <CanvasWidget Size="0, 4" />
               <StackPanelWidget Direction="Horizontal">
-                <BevelledButtonWidget Name="RotateLeftButton" Size="40, 40" Text="&lt;" />
+                <BevelledButtonWidget Name="RotateLeftButton" Size="40, 40" Text="&lt;" CenterColor="62, 60, 66" BevelColor="130, 118, 100" />
                 <CanvasWidget Size="6, 0" />
-                <BevelledButtonWidget Name="RotateRightButton" Size="40, 40" Text="&gt;" />
+                <BevelledButtonWidget Name="RotateRightButton" Size="40, 40" Text="&gt;" CenterColor="62, 60, 66" BevelColor="130, 118, 100" />
                 <CanvasWidget Size="6, 0" />
-                <BevelledButtonWidget Name="MoveUpButton" Size="80, 40" Text="[CraftCamScreen:9]" FontScale="0.8" />
+                <BevelledButtonWidget Name="MoveUpButton" Size="80, 40" Text="[CraftCamScreen:9]" FontScale="0.8" CenterColor="62, 60, 66" BevelColor="130, 118, 100" />
                 <CanvasWidget Size="6, 0" />
-                <BevelledButtonWidget Name="MoveDownButton" Size="80, 40" Text="[CraftCamScreen:10]" FontScale="0.8" />
+                <BevelledButtonWidget Name="MoveDownButton" Size="80, 40" Text="[CraftCamScreen:10]" FontScale="0.8" CenterColor="62, 60, 66" BevelColor="130, 118, 100" />
                 <CanvasWidget Size="6, 0" />
-                <BevelledButtonWidget Name="ScaleDownButton" Size="40, 40" Text="-" />
+                <BevelledButtonWidget Name="ScaleDownButton" Size="40, 40" Text="-" CenterColor="62, 60, 66" BevelColor="130, 118, 100" />
                 <CanvasWidget Size="6, 0" />
-                <BevelledButtonWidget Name="ScaleUpButton" Size="40, 40" Text="+" />
+                <BevelledButtonWidget Name="ScaleUpButton" Size="40, 40" Text="+" CenterColor="62, 60, 66" BevelColor="130, 118, 100" />
               </StackPanelWidget>
               <CanvasWidget Size="0, 4" />
             </StackPanelWidget>
-            <BevelledButtonWidget Name="SizeButton" Size="350, 40" HorizontalAlignment="Center" FontScale="0.9" />
+            <BevelledButtonWidget Name="SizeButton" Size="350, 40" HorizontalAlignment="Center" FontScale="0.9" CenterColor="62, 60, 66" BevelColor="130, 118, 100" />
             <CanvasWidget Size="0, 4" />
-            <BevelledButtonWidget Name="BackgroundButton" Size="350, 40" HorizontalAlignment="Center" FontScale="0.9" />
+            <BevelledButtonWidget Name="BackgroundButton" Size="350, 40" HorizontalAlignment="Center" FontScale="0.9" CenterColor="62, 60, 66" BevelColor="130, 118, 100" />
             <CanvasWidget Size="0, 4" />
-            <BevelledButtonWidget Name="ExportButton" Size="350, 40" Text="[CraftCamScreen:5]" HorizontalAlignment="Center" />
+            <BevelledRectangleWidget Size="350, 3" HorizontalAlignment="Center" CenterColor="232, 163, 61, 140" BevelColor="232, 163, 61, 140" BevelSize="0" ShadowColor="0, 0, 0, 0" />
+            <CanvasWidget Size="0, 6" />
+            <BevelledButtonWidget Name="ExportButton" Size="350, 40" Text="[CraftCamScreen:5]" HorizontalAlignment="Center" CenterColor="176, 116, 32" BevelColor="255, 190, 80" />
             <CanvasWidget Size="0, 4" />
-            <BevelledButtonWidget Name="ExportAllButton" Size="350, 40" Text="[CraftCamScreen:6]" HorizontalAlignment="Center" />
+            <BevelledButtonWidget Name="ExportAllButton" Size="350, 40" Text="[CraftCamScreen:6]" HorizontalAlignment="Center" CenterColor="140, 110, 70" BevelColor="232, 163, 61" />
+            <CanvasWidget Size="0, 8" />
           </StackPanelWidget>
+          </ScrollPanelWidget>
         </CanvasWidget>
 
       </StackPanelWidget>
