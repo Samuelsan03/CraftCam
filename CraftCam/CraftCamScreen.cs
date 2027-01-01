@@ -14,9 +14,9 @@ namespace CraftCam
 	public class CraftCamScreen : Screen
 	{
 		public TextBoxWidget m_searchBox;
-		public LabelWidget m_categoryLabel;
-		public ButtonWidget m_prevCategoryButton;
-		public ButtonWidget m_nextCategoryButton;
+		public ListPanelWidget m_categoriesList;
+		public LabelWidget m_blocksCountLabel;
+		public BevelledRectangleWidget m_previewBackground;
 		public List<string> m_categories = new List<string>();
 		public int m_categoryIndex;
 		public ListPanelWidget m_blocksList;
@@ -46,16 +46,39 @@ namespace CraftCam
 			this.m_exportButton = this.Children.Find<ButtonWidget>("ExportButton", true);
 			this.m_exportAllButton = this.Children.Find<ButtonWidget>("ExportAllButton", true);
 			this.m_searchBox = this.Children.Find<TextBoxWidget>("SearchBox", true);
-			this.m_categoryLabel = this.Children.Find<LabelWidget>("Category", true);
-			this.m_prevCategoryButton = this.Children.Find<ButtonWidget>("PreviousCategory", true);
-			this.m_nextCategoryButton = this.Children.Find<ButtonWidget>("NextCategory", true);
+			this.m_categoriesList = this.Children.Find<ListPanelWidget>("CategoriesList", true);
+			this.m_blocksCountLabel = this.Children.Find<LabelWidget>("BlocksCount", true);
+			this.m_previewBackground = this.Children.Find<BevelledRectangleWidget>("PreviewBackground", true);
+
+			this.m_categories.Add(null);
+
+			this.m_categoriesList.ItemWidgetFactory = delegate (object item)
+			{
+				LabelWidget labelWidget = new LabelWidget();
+				labelWidget.Text = this.GetCategoryText((string)item);
+				labelWidget.Margin = new Vector2(15f, 0f);
+				labelWidget.VerticalAlignment = WidgetAlignment.Center;
+				labelWidget.FontScale = 0.9f;
+				return labelWidget;
+			};
+
+			this.m_categoriesList.ItemClicked = delegate (object item)
+			{
+				string category = (string)item;
+				this.m_categoryIndex = this.m_categories.IndexOf((category.Length == 0) ? null : category);
+				this.PopulateBlocksList();
+			};
+
+			foreach (string category in this.m_categories)
+			{
+				this.m_categoriesList.AddItem(category ?? string.Empty);
+			}
 			this.m_categories.Add(null);
 			this.m_categories.AddRange(BlocksManager.Categories);
 			this.m_searchBox.TextChanged += delegate (TextBoxWidget textBox)
 			{
 				this.PopulateBlocksList();
 			};
-			this.UpdateCategoryLabel();
 			this.m_blocksList.ItemWidgetFactory = delegate (object item)
 			{
 				int value = (int)item;
@@ -94,28 +117,18 @@ namespace CraftCam
 
 		public override void Update()
 		{
-			if (this.m_prevCategoryButton.IsClicked)
-			{
-				this.m_categoryIndex = (this.m_categoryIndex + this.m_categories.Count - 1) % this.m_categories.Count;
-				this.UpdateCategoryLabel();
-				this.PopulateBlocksList();
-			}
-			if (this.m_nextCategoryButton.IsClicked)
-			{
-				this.m_categoryIndex = (this.m_categoryIndex + 1) % this.m_categories.Count;
-				this.UpdateCategoryLabel();
-				this.PopulateBlocksList();
-			}
 			if (this.m_sizeButton.IsClicked)
 			{
 				this.m_exportSizeIndex = (this.m_exportSizeIndex + 1) % this.m_exportSizes.Length;
 				this.UpdateExportButtonsText();
 			}
+
 			if (this.m_backgroundButton.IsClicked)
 			{
 				this.m_backgroundIndex = (this.m_backgroundIndex + 1) % 2;
 				this.UpdateExportButtonsText();
 			}
+
 			if (this.m_exportButton.IsClicked)
 			{
 				try
@@ -128,6 +141,7 @@ namespace CraftCam
 					DialogsManager.ShowDialog(null, new MessageDialog("CraftCam", ex.Message, LanguageControl.Ok, null, null));
 				}
 			}
+
 			if (this.m_exportAllButton.IsClicked)
 			{
 				try
@@ -140,6 +154,7 @@ namespace CraftCam
 					DialogsManager.ShowDialog(null, new MessageDialog("CraftCam", ex.Message, LanguageControl.Ok, null, null));
 				}
 			}
+
 			if (base.Input.Back || base.Input.Cancel || this.Children.Find<ButtonWidget>("TopBar.Back", true).IsClicked)
 			{
 				ScreensManager.SwitchScreen(this.m_previousScreen, Array.Empty<object>());
@@ -149,36 +164,51 @@ namespace CraftCam
 		public void PopulateBlocksList()
 		{
 			this.m_blocksList.ClearItems();
+
 			string category = this.m_categories[this.m_categoryIndex];
 			string search = this.NormalizeText(this.m_searchBox.Text);
+
 			List<KeyValuePair<int, int>> list = new List<KeyValuePair<int, int>>();
+
 			foreach (Block block in BlocksManager.Blocks)
 			{
 				if (block == null)
 				{
 					continue;
 				}
+
 				foreach (int value in block.GetCreativeValues())
 				{
 					if (category != null && block.GetCategory(value) != category)
 					{
 						continue;
 					}
+
 					if (search.Length > 0 && !this.MatchesSearch(block, value, search))
 					{
 						continue;
 					}
-					list.Add(new KeyValuePair<int, int>(block.GetDisplayOrder(value), value));
+
+					list.Add(new KeyValuePair<int, int>(
+						block.GetDisplayOrder(value),
+						value
+					));
 				}
 			}
+
 			list.Sort(delegate (KeyValuePair<int, int> a, KeyValuePair<int, int> b)
 			{
 				return a.Key.CompareTo(b.Key);
 			});
+
 			foreach (KeyValuePair<int, int> pair in list)
 			{
 				this.m_blocksList.AddItem(pair.Value);
 			}
+
+			// Actualizar contador de bloques.
+			this.m_blocksCountLabel.Text = list.Count + " blocks";
+
 			if (list.Count > 0)
 			{
 				this.SelectBlock(list[0].Value);
@@ -189,13 +219,12 @@ namespace CraftCam
 			}
 		}
 
-		public void UpdateCategoryLabel()
+		public string GetCategoryText(string category)
 		{
-			string category = this.m_categories[this.m_categoryIndex];
-			this.m_categoryLabel.Text = LanguageControl.Get(new string[]
+			return LanguageControl.Get(new string[]
 			{
 		"BlocksManager",
-		(category == null) ? "All Blocks" : category
+		(category.Length == 0) ? "All Blocks" : category
 			});
 		}
 
@@ -263,8 +292,17 @@ namespace CraftCam
 		public void UpdateExportButtonsText()
 		{
 			int size = this.m_exportSizes[this.m_exportSizeIndex];
+
 			this.m_sizeButton.Text = "Size: " + size + "x" + size;
-			this.m_backgroundButton.Text = "Background: " + ((this.m_backgroundIndex == 0) ? "Transparent" : "Black");
+
+			this.m_backgroundButton.Text = "Background: " +
+				((this.m_backgroundIndex == 0) ? "Transparent" : "Black");
+
+			// Actualizar fondo del visor.
+			this.m_previewBackground.CenterColor =
+				(this.m_backgroundIndex == 1)
+				? Color.Black
+				: new Color(0, 0, 0, 140);
 		}
 
 		public Color GetBackgroundColor()
