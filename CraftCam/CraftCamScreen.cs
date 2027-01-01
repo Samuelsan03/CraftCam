@@ -82,7 +82,7 @@ namespace CraftCam
 			}
 			if (this.m_backgroundButton.IsClicked)
 			{
-				this.m_backgroundIndex = (this.m_backgroundIndex + 1) % 3;
+				this.m_backgroundIndex = (this.m_backgroundIndex + 1) % 2;
 				this.UpdateExportButtonsText();
 			}
 			if (this.m_exportButton.IsClicked)
@@ -155,16 +155,12 @@ namespace CraftCam
 		{
 			int size = this.m_exportSizes[this.m_exportSizeIndex];
 			this.m_sizeButton.Text = "Size: " + size + "x" + size;
-			this.m_backgroundButton.Text = "Background: " + ((this.m_backgroundIndex == 0) ? "Transparent" : ((this.m_backgroundIndex == 1) ? "White" : "Black"));
+			this.m_backgroundButton.Text = "Background: " + ((this.m_backgroundIndex == 0) ? "Transparent" : "Black");
 		}
 
 		public Color GetBackgroundColor()
 		{
 			if (this.m_backgroundIndex == 1)
-			{
-				return Color.White;
-			}
-			if (this.m_backgroundIndex == 2)
 			{
 				return Color.Black;
 			}
@@ -244,7 +240,7 @@ namespace CraftCam
 			}
 			using (Stream stream = Storage.OpenFile(path, OpenFileMode.Create))
 			{
-				Image.Save(renderTarget.GetData(new Rectangle(0, 0, renderTarget.Width, renderTarget.Height)), stream, ImageFileFormat.Png, false, false);
+				Image.Save(renderTarget.GetData(new Rectangle(0, 0, renderTarget.Width, renderTarget.Height)), stream, ImageFileFormat.Png, this.m_backgroundIndex == 0, false);
 			}
 			return path;
 		}
