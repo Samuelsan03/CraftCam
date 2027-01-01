@@ -1,7 +1,10 @@
 using System;
 using System.Collections.Generic;
+using System.IO;
 using System.Xml.Linq;
 using Engine;
+using Engine.Graphics;
+using Engine.Media;
 using Game;
 
 namespace CraftCam
@@ -11,7 +14,17 @@ namespace CraftCam
 		public ListPanelWidget m_blocksList;
 		public BlockIconWidget m_previewIcon;
 		public LabelWidget m_blockNameLabel;
+		public ButtonWidget m_sizeButton;
+		public ButtonWidget m_backgroundButton;
+		public ButtonWidget m_exportButton;
+		public ButtonWidget m_exportAllButton;
 		public Screen m_previousScreen;
+		public int m_selectedValue;
+		public int[] m_exportSizes = new int[] { 128, 256, 512, 1024, 2048 };
+		public int m_exportSizeIndex = 2;
+		public int m_backgroundIndex;
+
+		public const string ExportDir = "app:/CraftCam/BlockIcons";
 
 		public CraftCamScreen()
 		{
@@ -20,6 +33,10 @@ namespace CraftCam
 			this.m_blocksList = this.Children.Find<ListPanelWidget>("BlocksList", true);
 			this.m_previewIcon = this.Children.Find<BlockIconWidget>("PreviewIcon", true);
 			this.m_blockNameLabel = this.Children.Find<LabelWidget>("BlockName", true);
+			this.m_sizeButton = this.Children.Find<ButtonWidget>("SizeButton", true);
+			this.m_backgroundButton = this.Children.Find<ButtonWidget>("BackgroundButton", true);
+			this.m_exportButton = this.Children.Find<ButtonWidget>("ExportButton", true);
+			this.m_exportAllButton = this.Children.Find<ButtonWidget>("ExportAllButton", true);
 			this.m_blocksList.ItemWidgetFactory = delegate (object item)
 			{
 				int value = (int)item;
@@ -44,6 +61,7 @@ namespace CraftCam
 			{
 				this.SelectBlock((int)item);
 			};
+			this.UpdateExportButtonsText();
 		}
 
 		public override void Enter(object[] parameters)
@@ -57,6 +75,40 @@ namespace CraftCam
 
 		public override void Update()
 		{
+			if (this.m_sizeButton.IsClicked)
+			{
+				this.m_exportSizeIndex = (this.m_exportSizeIndex + 1) % this.m_exportSizes.Length;
+				this.UpdateExportButtonsText();
+			}
+			if (this.m_backgroundButton.IsClicked)
+			{
+				this.m_backgroundIndex = (this.m_backgroundIndex + 1) % 3;
+				this.UpdateExportButtonsText();
+			}
+			if (this.m_exportButton.IsClicked)
+			{
+				try
+				{
+					string path = this.ExportBlockIcon(this.m_selectedValue);
+					DialogsManager.ShowDialog(null, new MessageDialog("CraftCam", "Exported:\n" + path, LanguageControl.Ok, null, null));
+				}
+				catch (Exception ex)
+				{
+					DialogsManager.ShowDialog(null, new MessageDialog("CraftCam", ex.Message, LanguageControl.Ok, null, null));
+				}
+			}
+			if (this.m_exportAllButton.IsClicked)
+			{
+				try
+				{
+					int count = this.ExportAllBlockIcons();
+					DialogsManager.ShowDialog(null, new MessageDialog("CraftCam", "Exported " + count + " icons:\n" + ExportDir, LanguageControl.Ok, null, null));
+				}
+				catch (Exception ex)
+				{
+					DialogsManager.ShowDialog(null, new MessageDialog("CraftCam", ex.Message, LanguageControl.Ok, null, null));
+				}
+			}
 			if (base.Input.Back || base.Input.Cancel || this.Children.Find<ButtonWidget>("TopBar.Back", true).IsClicked)
 			{
 				ScreensManager.SwitchScreen(this.m_previousScreen, Array.Empty<object>());
@@ -94,8 +146,107 @@ namespace CraftCam
 		public void SelectBlock(int value)
 		{
 			Block block = BlocksManager.Blocks[Terrain.ExtractContents(value)];
+			this.m_selectedValue = value;
 			this.m_previewIcon.Value = value;
 			this.m_blockNameLabel.Text = block.GetDisplayName(null, value);
+		}
+
+		public void UpdateExportButtonsText()
+		{
+			int size = this.m_exportSizes[this.m_exportSizeIndex];
+			this.m_sizeButton.Text = "Size: " + size + "x" + size;
+			this.m_backgroundButton.Text = "Background: " + ((this.m_backgroundIndex == 0) ? "Transparent" : ((this.m_backgroundIndex == 1) ? "White" : "Black"));
+		}
+
+		public Color GetBackgroundColor()
+		{
+			if (this.m_backgroundIndex == 1)
+			{
+				return Color.White;
+			}
+			if (this.m_backgroundIndex == 2)
+			{
+				return Color.Black;
+			}
+			return Color.Transparent;
+		}
+
+		public string ExportBlockIcon(int value)
+		{
+			int size = this.m_exportSizes[this.m_exportSizeIndex];
+			using (RenderTarget2D renderTarget = new RenderTarget2D(size, size, 1, ColorFormat.Rgba8888, DepthFormat.Depth24Stencil8))
+			{
+				return this.ExportBlockIcon(value, renderTarget, true);
+			}
+		}
+
+		public int ExportAllBlockIcons()
+		{
+			int size = this.m_exportSizes[this.m_exportSizeIndex];
+			int count = 0;
+			using (RenderTarget2D renderTarget = new RenderTarget2D(size, size, 1, ColorFormat.Rgba8888, DepthFormat.Depth24Stencil8))
+			{
+				foreach (object item in this.m_blocksList.Items)
+				{
+					this.ExportBlockIcon((int)item, renderTarget, false);
+					count++;
+				}
+			}
+			return count;
+		}
+
+		public string ExportBlockIcon(int value, RenderTarget2D renderTarget, bool overwrite)
+		{
+			int size = renderTarget.Width;
+			BlockIconWidget iconWidget = new BlockIconWidget();
+			iconWidget.Size = new Vector2(size, size);
+			iconWidget.Value = value;
+			Widget.LayoutWidgetsHierarchy(iconWidget, new Vector2(size, size));
+			RenderTarget2D previousRenderTarget = Display.RenderTarget;
+			try
+			{
+				Display.RenderTarget = renderTarget;
+				Display.Clear(this.GetBackgroundColor(), 1f);
+				Widget.DrawWidgetsHierarchy(iconWidget);
+			}
+			finally
+			{
+				Display.RenderTarget = previousRenderTarget;
+			}
+			if (!Storage.DirectoryExists("app:/CraftCam"))
+			{
+				Storage.CreateDirectory("app:/CraftCam");
+			}
+			if (!Storage.DirectoryExists(ExportDir))
+			{
+				Storage.CreateDirectory(ExportDir);
+			}
+			Block block = BlocksManager.Blocks[Terrain.ExtractContents(value)];
+			string filename = block.GetDisplayName(null, value);
+			foreach (char c in new char[] { '/', '\\', ':', '*', '?', '"', '<', '>', '|' })
+			{
+				filename = filename.Replace(c, '_');
+			}
+			filename = filename.Trim();
+			if (filename.Length == 0)
+			{
+				filename = block.GetType().Name;
+			}
+			string path = Storage.CombinePaths(new string[] { ExportDir, filename + ".png" });
+			if (!overwrite)
+			{
+				int num = 2;
+				while (Storage.FileExists(path))
+				{
+					path = Storage.CombinePaths(new string[] { ExportDir, filename + " (" + num + ").png" });
+					num++;
+				}
+			}
+			using (Stream stream = Storage.OpenFile(path, OpenFileMode.Create))
+			{
+				Image.Save(renderTarget.GetData(new Rectangle(0, 0, renderTarget.Width, renderTarget.Height)), stream, ImageFileFormat.Png, false, false);
+			}
+			return path;
 		}
 	}
 }
