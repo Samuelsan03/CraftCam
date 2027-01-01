@@ -91,6 +91,7 @@ namespace CraftCam
 		public CraftCamBackground m_background;
 		public ModelView m_modelView;
 		public float m_modelYaw;
+		public float m_modelPitch;
 		public Vector2 m_modelOffset;
 		public float m_modelScale = 1f;
 		public bool m_modelAtPreset = true;
@@ -132,17 +133,18 @@ namespace CraftCam
 			this.m_creaturesButton.Text = LanguageControl.Get(new string[] { "ContentWidgets", "CraftCamScreen", "7", ((int)CraftCamMode.Creatures).ToString() });
 			this.m_previewModel.Dragged = delegate (Vector2 delta, bool pan)
 			{
-				float size = Math.Max(1f, this.m_previewModel.ActualSize.X);
 				if (pan)
 				{
+					float size = Math.Max(1f, this.m_previewModel.ActualSize.X);
 					this.m_modelOffset.X = Math.Max(-0.5f, Math.Min(0.5f, this.m_modelOffset.X + delta.X / size * 0.35f));
+					this.m_modelOffset.Y = Math.Max(-0.5f, Math.Min(0.5f, this.m_modelOffset.Y - delta.Y / size * 0.35f));
 				}
-				else if (delta.X != 0f)
+				else
 				{
 					this.m_modelYaw = (this.m_modelYaw + delta.X * 0.5f + 360f) % 360f;
+					this.m_modelPitch = Math.Max(-85f, Math.Min(85f, this.m_modelPitch - delta.Y * 0.5f));
 					this.m_modelAtPreset = false;
 				}
-				this.m_modelOffset.Y = Math.Max(-0.5f, Math.Min(0.5f, this.m_modelOffset.Y - delta.Y / size * 0.35f));
 				this.UpdateModelPreview();
 			};
 			this.m_previewModel.Scrolled = delegate (float scroll)
@@ -500,7 +502,9 @@ namespace CraftCam
 						}
 					}
 					ValuesDictionary modelValues = DatabaseManager.FindValuesDictionaryForComponent(valuesDictionary, typeof(ComponentCreatureModel));
-					if (modelValues == null || string.IsNullOrEmpty(modelValues.GetValue<string>("ModelName")))
+					string modelName = (modelValues != null) ? modelValues.GetValue<string>("ModelName") : null;
+					// Se excluyen las descartadas sin modelo, como la alpaca.
+					if (string.IsNullOrEmpty(modelName) || ContentManager.Get<Model>(modelName, null, false) == null)
 					{
 						continue;
 					}
@@ -509,7 +513,7 @@ namespace CraftCam
 						EntityValuesDictionary = valuesDictionary,
 						Order = order,
 						DisplayName = displayName,
-						ModelName = modelValues.GetValue<string>("ModelName"),
+						ModelName = modelName,
 						TextureOverride = modelValues.GetValue<string>("TextureOverride")
 					});
 				}
@@ -556,6 +560,7 @@ namespace CraftCam
 		{
 			this.m_modelView = view;
 			this.m_modelYaw = this.m_modelViewAngles[(int)view];
+			this.m_modelPitch = 0f;
 			this.m_modelAtPreset = true;
 			this.UpdateModelPreview();
 		}
@@ -577,9 +582,11 @@ namespace CraftCam
 			modelWidget.ViewPosition = center + Vector3.Normalize(new Vector3(0f, 0.08f, -1f)) * distance;
 			modelWidget.ViewTarget = center;
 			float yawRadians = (float)(this.m_modelYaw * Math.PI / 180.0);
+			float pitchRadians = (float)(this.m_modelPitch * Math.PI / 180.0);
 			modelWidget.ModelMatrix =
 				Matrix.CreateTranslation(-center.X, -center.Y, -center.Z) *
 				Matrix.CreateScale(this.m_modelScale, this.m_modelScale, this.m_modelScale) *
+				Matrix.CreateFromAxisAngle(new Vector3(1f, 0f, 0f), pitchRadians) *
 				Matrix.CreateRotationY(yawRadians) *
 				Matrix.CreateTranslation(center + new Vector3(-this.m_modelOffset.X, this.m_modelOffset.Y, 0f) * distance);
 		}
