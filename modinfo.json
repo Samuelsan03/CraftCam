@@ -1,0 +1,11 @@
+{
+  "Name": "CraftCam",
+  "Version": "1.0.0",
+  "ApiVersion": "1.9.6",
+  "Description": "Export block icons, creatures, models and entities as clean images. Frame, center and adjust the camera, then export in the resolution and quality you choose.",
+  "ScVersion": "2.4.0.0",
+  "Link": "",
+  "Author": "Samuelsan03",
+  "PackageName": "craftcam",
+  "Dependencies": {}
+}
