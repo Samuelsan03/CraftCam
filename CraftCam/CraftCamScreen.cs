@@ -52,8 +52,8 @@ namespace CraftCam
 		public ButtonWidget m_backgroundButton;
 		public ButtonWidget m_exportButton;
 		public ButtonWidget m_exportAllButton;
-		public ButtonWidget m_blocksButton;
-		public ButtonWidget m_creaturesButton;
+		public BevelledButtonWidget m_blocksButton;
+		public BevelledButtonWidget m_creaturesButton;
 		public LabelWidget m_modeTitleLabel;
 		public CanvasWidget m_categoriesPanel;
 		public ListPanelWidget m_creaturesList;
@@ -114,8 +114,8 @@ namespace CraftCam
 			this.m_categoriesList = this.Children.Find<ListPanelWidget>("CategoriesList", true);
 			this.m_blocksCountLabel = this.Children.Find<LabelWidget>("BlocksCount", true);
 			this.m_previewBackground = this.Children.Find<BevelledRectangleWidget>("PreviewBackground", true);
-			this.m_blocksButton = this.Children.Find<ButtonWidget>("BlocksButton", true);
-			this.m_creaturesButton = this.Children.Find<ButtonWidget>("CreaturesButton", true);
+			this.m_blocksButton = this.Children.Find<BevelledButtonWidget>("BlocksButton", true);
+			this.m_creaturesButton = this.Children.Find<BevelledButtonWidget>("CreaturesButton", true);
 			this.m_modeTitleLabel = this.Children.Find<LabelWidget>("ModeTitle", true);
 			this.m_categoriesPanel = this.Children.Find<CanvasWidget>("CategoriesPanel", true);
 			this.m_creaturesList = this.Children.Find<ListPanelWidget>("CreaturesList", true);
@@ -449,6 +449,10 @@ namespace CraftCam
 		{
 			this.m_mode = mode;
 			this.m_modeTitleLabel.Text = (mode == CraftCamMode.Blocks) ? LanguageControl.GetContentWidgets("CraftCamScreen", 1) : LanguageControl.Get(new string[] { "ContentWidgets", "CraftCamScreen", "7", ((int)mode).ToString() });
+			this.m_blocksButton.CenterColor = (mode == CraftCamMode.Blocks) ? new Color(176, 116, 32) : new Color(62, 60, 66);
+			this.m_blocksButton.BevelColor = (mode == CraftCamMode.Blocks) ? new Color(255, 190, 80) : new Color(130, 118, 100);
+			this.m_creaturesButton.CenterColor = (mode == CraftCamMode.Creatures) ? new Color(176, 116, 32) : new Color(62, 60, 66);
+			this.m_creaturesButton.BevelColor = (mode == CraftCamMode.Creatures) ? new Color(255, 190, 80) : new Color(130, 118, 100);
 			this.m_categoriesPanel.IsVisible = (mode == CraftCamMode.Blocks);
 			this.m_blocksList.IsVisible = (mode == CraftCamMode.Blocks);
 			this.m_creaturesList.IsVisible = (mode == CraftCamMode.Creatures);
