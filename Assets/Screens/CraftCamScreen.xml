@@ -13,11 +13,11 @@
       <CanvasWidget Size="0, 10" />
 
       <StackPanelWidget Direction="Horizontal">
-        <LabelWidget Text="Block Icons" VerticalAlignment="Center" />
+        <LabelWidget Text="Block Icons" VerticalAlignment="Center" DropShadow="true" />
         <CanvasWidget Size="20, 0" />
-        <LabelWidget Name="BlocksCount" VerticalAlignment="Center" FontScale="0.8" />
+        <LabelWidget Name="BlocksCount" VerticalAlignment="Center" FontScale="0.8" DropShadow="true" />
         <CanvasWidget Size="Infinity, 0" />
-        <LabelWidget Text="Search:" VerticalAlignment="Center" />
+        <LabelWidget Text="Search:" VerticalAlignment="Center" DropShadow="true" />
         <CanvasWidget Size="10, 0" />
         <CanvasWidget Size="560, 55">
           <BevelledRectangleWidget Style="{Styles/Area}" />
@@ -31,13 +31,8 @@
 
         <CanvasWidget Size="260, Infinity">
           <BevelledRectangleWidget Style="{Styles/Area}" />
-          <StackPanelWidget Direction="Vertical" Margin="10, 10">
-            <LabelWidget Text="Categories" HorizontalAlignment="Center" />
-            <CanvasWidget Size="0, 5" />
-            <CanvasWidget Size="0, Infinity">
-              <ListPanelWidget Name="CategoriesList" Direction="Vertical" Margin="5, 3" ItemSize="48" SelectionColor="10, 70, 0, 90" />
-            </CanvasWidget>
-          </StackPanelWidget>
+          <LabelWidget Text="Categories" Margin="15, 8" FontScale="0.95" />
+          <ListPanelWidget Name="CategoriesList" Direction="Vertical" Margin4="5, 48, 5, 5" ItemSize="44" SelectionColor="10, 70, 0, 90" />
         </CanvasWidget>
 
         <CanvasWidget Size="15, 0" />
@@ -51,23 +46,23 @@
 
         <CanvasWidget Size="380, Infinity">
           <BevelledRectangleWidget Style="{Styles/Area}" />
-          <StackPanelWidget Direction="Vertical" Margin="15, 10">
-            <LabelWidget Text="Preview" HorizontalAlignment="Center" />
-            <CanvasWidget Size="0, 10" />
-            <CanvasWidget Size="350, 350" HorizontalAlignment="Center">
+          <StackPanelWidget Direction="Vertical" Margin="15, 8">
+            <LabelWidget Text="Preview" HorizontalAlignment="Center" FontScale="0.85" />
+            <CanvasWidget Size="0, 4" />
+            <CanvasWidget Size="200, 200" HorizontalAlignment="Center">
               <BevelledRectangleWidget Name="PreviewBackground" CenterColor="0, 0, 0, 140" BevelColor="255, 255, 255, 60" />
-              <BlockIconWidget Name="PreviewIcon" Size="300, 300" HorizontalAlignment="Center" VerticalAlignment="Center" />
+              <BlockIconWidget Name="PreviewIcon" Size="185, 185" HorizontalAlignment="Center" VerticalAlignment="Center" />
             </CanvasWidget>
-            <CanvasWidget Size="0, 10" />
-            <LabelWidget Name="BlockName" HorizontalAlignment="Center" FontScale="0.9" />
-            <CanvasWidget Size="0, 20" />
-            <BevelledButtonWidget Name="SizeButton" Size="350, 55" HorizontalAlignment="Center" />
-            <CanvasWidget Size="0, 10" />
-            <BevelledButtonWidget Name="BackgroundButton" Size="350, 55" HorizontalAlignment="Center" />
-            <CanvasWidget Size="0, 10" />
-            <BevelledButtonWidget Name="ExportButton" Size="350, 60" Text="Export" HorizontalAlignment="Center" />
-            <CanvasWidget Size="0, 10" />
-            <BevelledButtonWidget Name="ExportAllButton" Size="350, 60" Text="Export All" HorizontalAlignment="Center" />
+            <CanvasWidget Size="0, 4" />
+            <LabelWidget Name="BlockName" HorizontalAlignment="Center" FontScale="0.85" />
+            <CanvasWidget Size="0, 8" />
+            <BevelledButtonWidget Name="SizeButton" Size="350, 48" HorizontalAlignment="Center" FontScale="0.9" />
+            <CanvasWidget Size="0, 6" />
+            <BevelledButtonWidget Name="BackgroundButton" Size="350, 48" HorizontalAlignment="Center" FontScale="0.9" />
+            <CanvasWidget Size="0, 6" />
+            <BevelledButtonWidget Name="ExportButton" Size="350, 50" Text="Export" HorizontalAlignment="Center" />
+            <CanvasWidget Size="0, 6" />
+            <BevelledButtonWidget Name="ExportAllButton" Size="350, 50" Text="Export All" HorizontalAlignment="Center" />
           </StackPanelWidget>
         </CanvasWidget>
 
