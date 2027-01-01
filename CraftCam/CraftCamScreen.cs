@@ -51,6 +51,7 @@ namespace CraftCam
 			this.m_previewBackground = this.Children.Find<BevelledRectangleWidget>("PreviewBackground", true);
 
 			this.m_categories.Add(null);
+			this.m_categories.AddRange(BlocksManager.Categories);
 
 			this.m_categoriesList.ItemWidgetFactory = delegate (object item)
 			{
