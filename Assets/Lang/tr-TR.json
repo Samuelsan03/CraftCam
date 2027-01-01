@@ -1,0 +1,40 @@
+{
+  "CraftCamScreen": {
+    "1": "{0} blok",
+    "2": "Hiçbir blok bulunamadı",
+    "3": "Boyut: {0}x{1}",
+    "4": "Arka plan: {0}",
+    "5": ["Şeffaf", "Siyah"],
+    "6": "Dışa aktarıldı:\n{0}",
+    "7": "{0} simge dışa aktarıldı:\n{1}",
+    "8": "{0} yaratık",
+    "9": "Hiçbir yaratık bulunamadı",
+    "10": "{0} yaratık dışa aktarıldı:\n{1}",
+    "11": [
+      "Ön", 
+      "Ön Sağ", 
+      "Sağ", 
+      "Arka Sağ", 
+      "Arka", 
+      "Arka Sol", 
+      "Sol", 
+      "Ön Sol"
+    ],
+    "12": "Kamera: {0}",
+    "13": "{0}°"
+  },
+  "ContentWidgets": {
+    "CraftCamScreen": {
+      "1": "Blok Simgeleri",
+      "2": "Ara:",
+      "3": "Kategoriler",
+      "4": "Önizleme",
+      "5": "Dışa Aktar",
+      "6": "Tümünü Dışa Aktar",
+      "7": ["Bloklar", "Yaratıklar"],
+      "8": "Merkez",
+      "9": "Yukarı",
+      "10": "Aşağı"
+    }
+  }
+}

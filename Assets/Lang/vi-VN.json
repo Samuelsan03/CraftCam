@@ -1,0 +1,40 @@
+{
+  "CraftCamScreen": {
+    "1": "{0} khối",
+    "2": "Không tìm thấy khối nào",
+    "3": "Kích thước: {0}x{1}",
+    "4": "Nền: {0}",
+    "5": ["Trong suốt", "Đen"],
+    "6": "Đã xuất:\n{0}",
+    "7": "Đã xuất {0} biểu tượng:\n{1}",
+    "8": "{0} sinh vật",
+    "9": "Không tìm thấy sinh vật nào",
+    "10": "Đã xuất {0} sinh vật:\n{1}",
+    "11": [
+    "Mặt trước", 
+    "Trước bên phải", 
+    "Bên phải", 
+    "Sau bên phải", 
+    "Mặt sau", 
+    "Sau bên trái", 
+    "Bên trái", 
+    "Trước bên trái"
+  ],
+    "12": "Camera: {0}",
+    "13": "{0}°"
+  },
+  "ContentWidgets": {
+    "CraftCamScreen": {
+      "1": "Biểu tượng khối",
+      "2": "Tìm kiếm:",
+      "3": "Danh mục",
+      "4": "Xem trước",
+      "5": "Xuất",
+      "6": "Xuất tất cả",
+      "7": ["Khối", "Sinh vật"],
+      "8": "Giữa",
+      "9": "Lên",
+      "10": "Xuống"
+    }
+  }
+}

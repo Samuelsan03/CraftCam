@@ -1,0 +1,40 @@
+{
+  "CraftCamScreen": {
+    "1": "{0} blocos",
+    "2": "Nenhum bloco encontrado",
+    "3": "Tamanho: {0}x{1}",
+    "4": "Fundo: {0}",
+    "5": ["Transparente", "Preto"],
+    "6": "Exportado:\n{0}",
+    "7": "{0} ícones exportados:\n{1}",
+    "8": "{0} criaturas",
+    "9": "Nenhuma criatura encontrada",
+    "10": "{0} criaturas exportadas:\n{1}",
+    "11": [
+      "Frente", 
+      "Frente direita", 
+      "Direita", 
+      "Trás direita", 
+      "Trás", 
+      "Trás esquerda", 
+      "Esquerda", 
+      "Frente esquerda"
+    ],
+    "12": "Câmera: {0}",
+    "13": "{0}°"
+  },
+  "ContentWidgets": {
+    "CraftCamScreen": {
+      "1": "Ícones de blocos",
+      "2": "Pesquisar:",
+      "3": "Categorias",
+      "4": "Pré-visualização",
+      "5": "Exportar",
+      "6": "Exportar tudo",
+      "7": ["Blocos", "Criaturas"],
+      "8": "Centro",
+      "9": "Cima",
+      "10": "Baixo"
+    }
+  }
+}
