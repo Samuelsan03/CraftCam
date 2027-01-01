@@ -6,11 +6,19 @@ using Engine;
 using Engine.Graphics;
 using Engine.Media;
 using Game;
+using System.Globalization;
+using System.Text;
 
 namespace CraftCam
 {
 	public class CraftCamScreen : Screen
 	{
+		public TextBoxWidget m_searchBox;
+		public LabelWidget m_categoryLabel;
+		public ButtonWidget m_prevCategoryButton;
+		public ButtonWidget m_nextCategoryButton;
+		public List<string> m_categories = new List<string>();
+		public int m_categoryIndex;
 		public ListPanelWidget m_blocksList;
 		public BlockIconWidget m_previewIcon;
 		public LabelWidget m_blockNameLabel;
@@ -37,6 +45,17 @@ namespace CraftCam
 			this.m_backgroundButton = this.Children.Find<ButtonWidget>("BackgroundButton", true);
 			this.m_exportButton = this.Children.Find<ButtonWidget>("ExportButton", true);
 			this.m_exportAllButton = this.Children.Find<ButtonWidget>("ExportAllButton", true);
+			this.m_searchBox = this.Children.Find<TextBoxWidget>("SearchBox", true);
+			this.m_categoryLabel = this.Children.Find<LabelWidget>("Category", true);
+			this.m_prevCategoryButton = this.Children.Find<ButtonWidget>("PreviousCategory", true);
+			this.m_nextCategoryButton = this.Children.Find<ButtonWidget>("NextCategory", true);
+			this.m_categories.Add(null);
+			this.m_categories.AddRange(BlocksManager.Categories);
+			this.m_searchBox.TextChanged += delegate (TextBoxWidget textBox)
+			{
+				this.PopulateBlocksList();
+			};
+			this.UpdateCategoryLabel();
 			this.m_blocksList.ItemWidgetFactory = delegate (object item)
 			{
 				int value = (int)item;
@@ -75,6 +94,18 @@ namespace CraftCam
 
 		public override void Update()
 		{
+			if (this.m_prevCategoryButton.IsClicked)
+			{
+				this.m_categoryIndex = (this.m_categoryIndex + this.m_categories.Count - 1) % this.m_categories.Count;
+				this.UpdateCategoryLabel();
+				this.PopulateBlocksList();
+			}
+			if (this.m_nextCategoryButton.IsClicked)
+			{
+				this.m_categoryIndex = (this.m_categoryIndex + 1) % this.m_categories.Count;
+				this.UpdateCategoryLabel();
+				this.PopulateBlocksList();
+			}
 			if (this.m_sizeButton.IsClicked)
 			{
 				this.m_exportSizeIndex = (this.m_exportSizeIndex + 1) % this.m_exportSizes.Length;
@@ -117,6 +148,9 @@ namespace CraftCam
 
 		public void PopulateBlocksList()
 		{
+			this.m_blocksList.ClearItems();
+			string category = this.m_categories[this.m_categoryIndex];
+			string search = this.NormalizeText(this.m_searchBox.Text);
 			List<KeyValuePair<int, int>> list = new List<KeyValuePair<int, int>>();
 			foreach (Block block in BlocksManager.Blocks)
 			{
@@ -126,6 +160,14 @@ namespace CraftCam
 				}
 				foreach (int value in block.GetCreativeValues())
 				{
+					if (category != null && block.GetCategory(value) != category)
+					{
+						continue;
+					}
+					if (search.Length > 0 && !this.MatchesSearch(block, value, search))
+					{
+						continue;
+					}
 					list.Add(new KeyValuePair<int, int>(block.GetDisplayOrder(value), value));
 				}
 			}
@@ -141,6 +183,73 @@ namespace CraftCam
 			{
 				this.SelectBlock(list[0].Value);
 			}
+			else
+			{
+				this.m_blockNameLabel.Text = "No blocks found";
+			}
+		}
+
+		public void UpdateCategoryLabel()
+		{
+			string category = this.m_categories[this.m_categoryIndex];
+			this.m_categoryLabel.Text = LanguageControl.Get(new string[]
+			{
+		"BlocksManager",
+		(category == null) ? "All Blocks" : category
+			});
+		}
+
+		public bool MatchesSearch(Block block, int value, string search)
+		{
+			string[] names = new string[]
+			{
+		block.GetDisplayName(null, value),
+		this.GetEnglishDisplayName(block, value),
+		block.DefaultDisplayName,
+		block.GetType().Name,
+		block.GetCraftingId(value)
+			};
+			foreach (string name in names)
+			{
+				if (this.NormalizeText(name).Contains(search))
+				{
+					return true;
+				}
+			}
+			return false;
+		}
+
+		public string GetEnglishDisplayName(Block block, int value)
+		{
+			bool flag;
+			string result = LanguageControl.Get(out flag, LanguageControl.englishJsonNode, "Blocks", block.GetType().Name + ":" + Terrain.ExtractData(value), "DisplayName");
+			if (!flag)
+			{
+				result = LanguageControl.Get(out flag, LanguageControl.englishJsonNode, "Blocks", block.GetType().Name + ":0", "DisplayName");
+			}
+			return flag ? result : string.Empty;
+		}
+
+		public string NormalizeText(string text)
+		{
+			if (string.IsNullOrEmpty(text))
+			{
+				return string.Empty;
+			}
+			string normalized = text.Normalize(NormalizationForm.FormD);
+			StringBuilder stringBuilder = new StringBuilder();
+			foreach (char c in normalized)
+			{
+				if (CharUnicodeInfo.GetUnicodeCategory(c) == UnicodeCategory.NonSpacingMark)
+				{
+					continue;
+				}
+				if (char.IsLetterOrDigit(c))
+				{
+					stringBuilder.Append(char.ToLowerInvariant(c));
+				}
+			}
+			return stringBuilder.ToString();
 		}
 
 		public void SelectBlock(int value)
