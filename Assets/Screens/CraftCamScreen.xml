@@ -33,6 +33,18 @@
 
       <CanvasWidget Size="0, 10" />
 
+      <StackPanelWidget Direction="Horizontal" HorizontalAlignment="Center">
+        <BevelledButtonWidget Name="SizeButton" Size="180, 60" />
+        <CanvasWidget Size="10, 0" />
+        <BevelledButtonWidget Name="BackgroundButton" Size="280, 60" />
+        <CanvasWidget Size="10, 0" />
+        <BevelledButtonWidget Name="ExportButton" Size="220, 60" Text="Export" />
+        <CanvasWidget Size="10, 0" />
+        <BevelledButtonWidget Name="ExportAllButton" Size="220, 60" Text="Export All" />
+      </StackPanelWidget>
+
+      <CanvasWidget Size="0, 10" />
+
     </StackPanelWidget>
 
   </StackPanelWidget>
