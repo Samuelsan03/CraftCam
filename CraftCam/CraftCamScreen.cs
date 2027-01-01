@@ -50,10 +50,10 @@ namespace CraftCam
 		public LabelWidget m_blockNameLabel;
 		public ButtonWidget m_sizeButton;
 		public ButtonWidget m_backgroundButton;
+		public ButtonWidget m_hiddenButton;
+		public bool m_showHiddenBlocks;
 		public ButtonWidget m_exportButton;
 		public ButtonWidget m_exportAllButton;
-		public BevelledButtonWidget m_blocksButton;
-		public BevelledButtonWidget m_creaturesButton;
 		public LabelWidget m_modeTitleLabel;
 		public CanvasWidget m_categoriesPanel;
 		public ListPanelWidget m_creaturesList;
@@ -71,9 +71,8 @@ namespace CraftCam
 		public BestiaryCreatureInfo m_selectedCreature;
 		public Screen m_previousScreen;
 		public int m_selectedValue;
-		public int[] m_exportSizes = new int[] { 128, 256, 512, 1024, 2048 };
+		public int[] m_exportSizes = new int[] { 128, 256, 512, 1024, 2048, 4096, 8192 };
 		public int m_exportSizeIndex = 2;
-		public CraftCamMode[] m_modes = new CraftCamMode[] { CraftCamMode.Blocks, CraftCamMode.Creatures };
 		public CraftCamBackground[] m_backgrounds = new CraftCamBackground[] { CraftCamBackground.Transparent, CraftCamBackground.Black };
 		public ModelView[] m_modelViews = new ModelView[]
 		{
@@ -108,14 +107,13 @@ namespace CraftCam
 			this.m_blockNameLabel = this.Children.Find<LabelWidget>("BlockName", true);
 			this.m_sizeButton = this.Children.Find<ButtonWidget>("SizeButton", true);
 			this.m_backgroundButton = this.Children.Find<ButtonWidget>("BackgroundButton", true);
+			this.m_hiddenButton = this.Children.Find<ButtonWidget>("HiddenButton", true);
 			this.m_exportButton = this.Children.Find<ButtonWidget>("ExportButton", true);
 			this.m_exportAllButton = this.Children.Find<ButtonWidget>("ExportAllButton", true);
 			this.m_searchBox = this.Children.Find<TextBoxWidget>("SearchBox", true);
 			this.m_categoriesList = this.Children.Find<ListPanelWidget>("CategoriesList", true);
 			this.m_blocksCountLabel = this.Children.Find<LabelWidget>("BlocksCount", true);
 			this.m_previewBackground = this.Children.Find<BevelledRectangleWidget>("PreviewBackground", true);
-			this.m_blocksButton = this.Children.Find<BevelledButtonWidget>("BlocksButton", true);
-			this.m_creaturesButton = this.Children.Find<BevelledButtonWidget>("CreaturesButton", true);
 			this.m_modeTitleLabel = this.Children.Find<LabelWidget>("ModeTitle", true);
 			this.m_categoriesPanel = this.Children.Find<CanvasWidget>("CategoriesPanel", true);
 			this.m_creaturesList = this.Children.Find<ListPanelWidget>("CreaturesList", true);
@@ -129,8 +127,6 @@ namespace CraftCam
 			this.m_moveDownButton = this.Children.Find<ButtonWidget>("MoveDownButton", true);
 			this.m_scaleDownButton = this.Children.Find<ButtonWidget>("ScaleDownButton", true);
 			this.m_scaleUpButton = this.Children.Find<ButtonWidget>("ScaleUpButton", true);
-			this.m_blocksButton.Text = LanguageControl.Get(new string[] { "ContentWidgets", "CraftCamScreen", "7", ((int)CraftCamMode.Blocks).ToString() });
-			this.m_creaturesButton.Text = LanguageControl.Get(new string[] { "ContentWidgets", "CraftCamScreen", "7", ((int)CraftCamMode.Creatures).ToString() });
 			this.m_previewModel.Dragged = delegate (Vector2 delta, bool pan)
 			{
 				if (pan)
@@ -243,7 +239,11 @@ namespace CraftCam
 		public override void Enter(object[] parameters)
 		{
 			this.m_previousScreen = ScreensManager.PreviousScreen;
-			if (this.m_blocksList.Items.Count == 0)
+			if (parameters.Length > 0 && parameters[0] is CraftCamMode)
+			{
+				this.SetMode((CraftCamMode)parameters[0]);
+			}
+			else if (this.m_blocksList.Items.Count == 0)
 			{
 				this.PopulateBlocksList();
 			}
@@ -251,16 +251,6 @@ namespace CraftCam
 
 		public override void Update()
 		{
-			if (this.m_blocksButton.IsClicked)
-			{
-				this.SetMode(this.m_modes[0]);
-			}
-
-			if (this.m_creaturesButton.IsClicked)
-			{
-				this.SetMode(this.m_modes[1]);
-			}
-
 			if (this.m_sizeButton.IsClicked)
 			{
 				this.m_exportSizeIndex = (this.m_exportSizeIndex + 1) % this.m_exportSizes.Length;
@@ -271,6 +261,13 @@ namespace CraftCam
 			{
 				this.m_background = this.m_backgrounds[((int)this.m_background + 1) % this.m_backgrounds.Length];
 				this.UpdateExportButtonsText();
+			}
+
+			if (this.m_hiddenButton.IsClicked)
+			{
+				this.m_showHiddenBlocks = !this.m_showHiddenBlocks;
+				this.UpdateExportButtonsText();
+				this.PopulateBlocksList();
 			}
 
 			if (this.m_mode == CraftCamMode.Creatures)
@@ -403,7 +400,17 @@ namespace CraftCam
 					continue;
 				}
 
-				foreach (int value in block.GetCreativeValues())
+				List<int> values = new List<int>(block.GetCreativeValues());
+				// Los escondidos no tienen valor creativo: entran solo si la configuracion esta activa.
+				if (values.Count == 0)
+				{
+					if (!this.m_showHiddenBlocks)
+					{
+						continue;
+					}
+					values.Add(Terrain.MakeBlockValue(block.BlockIndex, 0, 0));
+				}
+				foreach (int value in values)
 				{
 					if (category != null && block.GetCategory(value) != category)
 					{
@@ -449,16 +456,13 @@ namespace CraftCam
 		{
 			this.m_mode = mode;
 			this.m_modeTitleLabel.Text = (mode == CraftCamMode.Blocks) ? LanguageControl.GetContentWidgets("CraftCamScreen", 1) : LanguageControl.Get(new string[] { "ContentWidgets", "CraftCamScreen", "7", ((int)mode).ToString() });
-			this.m_blocksButton.CenterColor = (mode == CraftCamMode.Blocks) ? new Color(176, 116, 32) : new Color(62, 60, 66);
-			this.m_blocksButton.BevelColor = (mode == CraftCamMode.Blocks) ? new Color(255, 190, 80) : new Color(130, 118, 100);
-			this.m_creaturesButton.CenterColor = (mode == CraftCamMode.Creatures) ? new Color(176, 116, 32) : new Color(62, 60, 66);
-			this.m_creaturesButton.BevelColor = (mode == CraftCamMode.Creatures) ? new Color(255, 190, 80) : new Color(130, 118, 100);
 			this.m_categoriesPanel.IsVisible = (mode == CraftCamMode.Blocks);
 			this.m_blocksList.IsVisible = (mode == CraftCamMode.Blocks);
 			this.m_creaturesList.IsVisible = (mode == CraftCamMode.Creatures);
 			this.m_previewIcon.IsVisible = (mode == CraftCamMode.Blocks);
 			this.m_previewModel.IsVisible = (mode == CraftCamMode.Creatures);
 			this.m_modelPanel.IsVisible = (mode == CraftCamMode.Creatures);
+			this.m_hiddenButton.IsVisible = (mode == CraftCamMode.Blocks);
 			if (mode == CraftCamMode.Blocks)
 			{
 				this.PopulateBlocksList();
@@ -689,6 +693,8 @@ namespace CraftCam
 
 			this.m_backgroundButton.Text = string.Format(LanguageControl.Get("CraftCamScreen", 4),
 	LanguageControl.Get(new string[] { "CraftCamScreen", "5", ((int)this.m_background).ToString() }));
+
+			this.m_hiddenButton.Text = string.Format(LanguageControl.Get("CraftCamScreen", 14), this.m_showHiddenBlocks ? LanguageControl.On : LanguageControl.Off);
 
 			// Actualizar fondo del visor.
 			this.m_previewBackground.CenterColor =
