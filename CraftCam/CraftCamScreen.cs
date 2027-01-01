@@ -376,6 +376,7 @@ namespace CraftCam
 			{
 				filename = block.GetType().Name;
 			}
+			filename += (this.m_backgroundIndex == 0) ? "_transparent" : "_black";
 			string path = Storage.CombinePaths(new string[] { ExportDir, filename + ".png" });
 			if (!overwrite)
 			{
