@@ -17,15 +17,11 @@
         <CanvasWidget Size="12, 0" />
         <LabelWidget Name="BlocksCount" VerticalAlignment="Center" FontScale="0.8" DropShadow="true" />
         <CanvasWidget Size="Infinity, 0" />
-        <BevelledButtonWidget Name="BlocksButton" Size="125, 50" FontScale="0.9" VerticalAlignment="Center" CenterColor="62, 60, 66" BevelColor="130, 118, 100" />
-        <CanvasWidget Size="8, 0" />
-        <BevelledButtonWidget Name="CreaturesButton" Size="145, 50" FontScale="0.9" VerticalAlignment="Center" CenterColor="62, 60, 66" BevelColor="130, 118, 100" />
-        <CanvasWidget Size="12, 0" />
         <LabelWidget Text="[CraftCamScreen:2]" VerticalAlignment="Center" DropShadow="true" />
         <CanvasWidget Size="8, 0" />
-        <CanvasWidget Size="290, 55">
+        <CanvasWidget Size="360, 55">
           <BevelledRectangleWidget CenterColor="38, 36, 40, 235" BevelColor="232, 163, 61, 130" BevelSize="2" RoundingRadius="8" />
-          <TextBoxWidget Name="SearchBox" Size="270, 45" AutoSize="false" HorizontalAlignment="Center" VerticalAlignment="Center" />
+          <TextBoxWidget Name="SearchBox" Size="340, 45" AutoSize="false" HorizontalAlignment="Center" VerticalAlignment="Center" />
         </CanvasWidget>
       </StackPanelWidget>
 
@@ -88,6 +84,8 @@
               </StackPanelWidget>
               <CanvasWidget Size="0, 4" />
             </StackPanelWidget>
+            <BevelledButtonWidget Name="HiddenButton" Size="350, 40" HorizontalAlignment="Center" FontScale="0.9" CenterColor="62, 60, 66" BevelColor="130, 118, 100" />
+            <CanvasWidget Size="0, 4" />
             <BevelledButtonWidget Name="SizeButton" Size="350, 40" HorizontalAlignment="Center" FontScale="0.9" CenterColor="62, 60, 66" BevelColor="130, 118, 100" />
             <CanvasWidget Size="0, 4" />
             <BevelledButtonWidget Name="BackgroundButton" Size="350, 40" HorizontalAlignment="Center" FontScale="0.9" CenterColor="62, 60, 66" BevelColor="130, 118, 100" />
