@@ -16,7 +16,7 @@ namespace CraftCam
 		public Vector2? m_lastDragPosition;
 		public Model Model;
 		public Texture2D TextureOverride;
-		public Vector2 Size;
+		public Vector2 Size { get; set; }
 		public Vector3 ViewPosition;
 		public Vector3 ViewTarget;
 		public float ViewFov;
