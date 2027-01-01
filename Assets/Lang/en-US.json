@@ -1,0 +1,22 @@
+{
+  "CraftCamScreen": {
+    "1": "{0} blocks",
+    "2": "No blocks found",
+    "3": "Size: {0}x{1}",
+    "4": "Background: {0}",
+    "5": "Transparent",
+    "6": "Black",
+    "7": "Exported:\n{0}",
+    "8": "Exported {0} icons:\n{1}"
+  },
+  "ContentWidgets": {
+    "CraftCamScreen": {
+      "1": "Block Icons",
+      "2": "Search:",
+      "3": "Categories",
+      "4": "Preview",
+      "5": "Export",
+      "6": "Export All"
+    }
+  }
+}
