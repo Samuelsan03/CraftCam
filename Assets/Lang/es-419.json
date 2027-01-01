@@ -4,10 +4,24 @@
     "2": "No se encontraron bloques",
     "3": "Tamaño: {0}x{1}",
     "4": "Fondo: {0}",
-    "5": "Transparente",
-    "6": "Negro",
-    "7": "Exportado:\n{0}",
-    "8": "Se exportaron {0} iconos:\n{1}"
+    "5": ["Transparente", "Negro"],
+    "6": "Exportado:\n{0}",
+    "7": "Se exportaron {0} iconos:\n{1}",
+    "8": "{0} criaturas",
+    "9": "No se encontraron criaturas",
+    "10": "Se exportaron {0} criaturas:\n{1}",
+    "11": [
+      "Frente",
+      "Frente derecho",
+      "Derecha",
+      "Atrás derecho",
+      "Atrás",
+      "Atrás izquierdo",
+      "Izquierda",
+      "Frente izquierdo"
+    ],
+    "12": "Cámara: {0}",
+    "13": "{0}°"
   },
   "ContentWidgets": {
     "CraftCamScreen": {
@@ -16,7 +30,11 @@
       "3": "Categorías",
       "4": "Vista previa",
       "5": "Exportar",
-      "6": "Exportar todo"
+      "6": "Exportar todo",
+      "7": ["Bloques", "Criaturas"],
+      "8": "Centro",
+      "9": "Arriba",
+      "10": "Abajo"
     }
   }
 }
