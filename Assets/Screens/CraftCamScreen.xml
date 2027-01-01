@@ -13,15 +13,19 @@
       <CanvasWidget Size="0, 10" />
 
       <StackPanelWidget Direction="Horizontal">
-        <LabelWidget Text="[CraftCamScreen:1]" VerticalAlignment="Center" DropShadow="true" />
+        <LabelWidget Name="ModeTitle" Text="[CraftCamScreen:1]" VerticalAlignment="Center" DropShadow="true" />
         <CanvasWidget Size="20, 0" />
         <LabelWidget Name="BlocksCount" VerticalAlignment="Center" FontScale="0.8" DropShadow="true" />
         <CanvasWidget Size="Infinity, 0" />
+        <BevelledButtonWidget Name="BlocksButton" Size="150, 50" Text="[CraftCamScreen:7]" VerticalAlignment="Center" />
+        <CanvasWidget Size="8, 0" />
+        <BevelledButtonWidget Name="CreaturesButton" Size="170, 50" Text="[CraftCamScreen:8]" VerticalAlignment="Center" />
+        <CanvasWidget Size="20, 0" />
         <LabelWidget Text="[CraftCamScreen:2]" VerticalAlignment="Center" DropShadow="true" />
         <CanvasWidget Size="10, 0" />
-        <CanvasWidget Size="560, 55">
+        <CanvasWidget Size="420, 55">
           <BevelledRectangleWidget Style="{Styles/Area}" />
-          <TextBoxWidget Name="SearchBox" Size="540, 45" AutoSize="false" HorizontalAlignment="Center" VerticalAlignment="Center" />
+          <TextBoxWidget Name="SearchBox" Size="400, 45" AutoSize="false" HorizontalAlignment="Center" VerticalAlignment="Center" />
         </CanvasWidget>
       </StackPanelWidget>
 
@@ -29,10 +33,10 @@
 
       <StackPanelWidget Direction="Horizontal">
 
-        <CanvasWidget Size="260, Infinity">
+        <CanvasWidget Name="CategoriesPanel" Size="260, Infinity">
           <BevelledRectangleWidget Style="{Styles/Area}" />
-          <LabelWidget Text="[CraftCamScreen:3]" Margin="15, 8" FontScale="0.95" />
           <ListPanelWidget Name="CategoriesList" Direction="Vertical" Margin4="5, 48, 5, 5" ItemSize="44" SelectionColor="10, 70, 0, 90" />
+          <LabelWidget Text="[CraftCamScreen:3]" Margin="15, 8" FontScale="0.95" />
         </CanvasWidget>
 
         <CanvasWidget Size="15, 0" />
@@ -40,6 +44,7 @@
         <CanvasWidget Size="Infinity, Infinity">
           <BevelledRectangleWidget Style="{Styles/Area}" />
           <ListPanelWidget Name="BlocksList" Direction="Vertical" Margin="5, 3" ItemSize="64" SelectionColor="10, 70, 0, 90" />
+          <ListPanelWidget Name="CreaturesList" Direction="Vertical" Margin="5, 3" ItemSize="64" SelectionColor="10, 70, 0, 90" IsVisible="false" />
         </CanvasWidget>
 
         <CanvasWidget Size="15, 0" />
@@ -52,6 +57,7 @@
             <CanvasWidget Size="200, 200" HorizontalAlignment="Center">
               <BevelledRectangleWidget Name="PreviewBackground" CenterColor="0, 0, 0, 140" BevelColor="255, 255, 255, 60" />
               <BlockIconWidget Name="PreviewIcon" Size="185, 185" HorizontalAlignment="Center" VerticalAlignment="Center" />
+              <ModelWidget Name="PreviewModel" Size="185, 185" HorizontalAlignment="Center" VerticalAlignment="Center" IsVisible="false" />
             </CanvasWidget>
             <CanvasWidget Size="0, 4" />
             <LabelWidget Name="BlockName" HorizontalAlignment="Center" FontScale="0.85" />
