@@ -15,6 +15,30 @@ namespace CraftCam
 {
 	public class CraftCamScreen : Screen
 	{
+		public enum CraftCamMode
+		{
+			Blocks,
+			Creatures
+		}
+
+		public enum CraftCamBackground
+		{
+			Transparent,
+			Black
+		}
+
+		public enum ModelView
+		{
+			Front,
+			FrontRight,
+			Right,
+			BackRight,
+			Back,
+			BackLeft,
+			Left,
+			FrontLeft
+		}
+
 		public TextBoxWidget m_searchBox;
 		public ListPanelWidget m_categoriesList;
 		public LabelWidget m_blocksCountLabel;
@@ -33,15 +57,43 @@ namespace CraftCam
 		public LabelWidget m_modeTitleLabel;
 		public CanvasWidget m_categoriesPanel;
 		public ListPanelWidget m_creaturesList;
-		public ModelWidget m_previewModel;
+		public CraftCamModelWidget m_previewModel;
+		public StackPanelWidget m_modelPanel;
+		public ButtonWidget m_viewButton;
+		public ButtonWidget m_centerButton;
+		public ButtonWidget m_rotateLeftButton;
+		public ButtonWidget m_rotateRightButton;
+		public ButtonWidget m_moveUpButton;
+		public ButtonWidget m_moveDownButton;
+		public ButtonWidget m_scaleDownButton;
+		public ButtonWidget m_scaleUpButton;
 		public List<BestiaryCreatureInfo> m_creatures = new List<BestiaryCreatureInfo>();
 		public BestiaryCreatureInfo m_selectedCreature;
-		public int m_modeIndex;
 		public Screen m_previousScreen;
 		public int m_selectedValue;
 		public int[] m_exportSizes = new int[] { 128, 256, 512, 1024, 2048 };
 		public int m_exportSizeIndex = 2;
-		public int m_backgroundIndex;
+		public CraftCamMode[] m_modes = new CraftCamMode[] { CraftCamMode.Blocks, CraftCamMode.Creatures };
+		public CraftCamBackground[] m_backgrounds = new CraftCamBackground[] { CraftCamBackground.Transparent, CraftCamBackground.Black };
+		public ModelView[] m_modelViews = new ModelView[]
+		{
+			ModelView.Front,
+			ModelView.FrontRight,
+			ModelView.Right,
+			ModelView.BackRight,
+			ModelView.Back,
+			ModelView.BackLeft,
+			ModelView.Left,
+			ModelView.FrontLeft
+		};
+		public float[] m_modelViewAngles = new float[] { 0f, 45f, 90f, 135f, 180f, 225f, 270f, 315f };
+		public CraftCamMode m_mode;
+		public CraftCamBackground m_background;
+		public ModelView m_modelView;
+		public float m_modelYaw;
+		public Vector2 m_modelOffset;
+		public float m_modelScale = 1f;
+		public bool m_modelAtPreset = true;
 
 		public const string ExportDir = "app:/CraftCam/BlockIcons";
 		public const string CreaturesExportDir = "app:/CraftCam/Creatures";
@@ -66,7 +118,38 @@ namespace CraftCam
 			this.m_modeTitleLabel = this.Children.Find<LabelWidget>("ModeTitle", true);
 			this.m_categoriesPanel = this.Children.Find<CanvasWidget>("CategoriesPanel", true);
 			this.m_creaturesList = this.Children.Find<ListPanelWidget>("CreaturesList", true);
-			this.m_previewModel = this.Children.Find<ModelWidget>("PreviewModel", true);
+			this.m_previewModel = this.Children.Find<CraftCamModelWidget>("PreviewModel", true);
+			this.m_modelPanel = this.Children.Find<StackPanelWidget>("ModelPanel", true);
+			this.m_viewButton = this.Children.Find<ButtonWidget>("ViewButton", true);
+			this.m_centerButton = this.Children.Find<ButtonWidget>("CenterButton", true);
+			this.m_rotateLeftButton = this.Children.Find<ButtonWidget>("RotateLeftButton", true);
+			this.m_rotateRightButton = this.Children.Find<ButtonWidget>("RotateRightButton", true);
+			this.m_moveUpButton = this.Children.Find<ButtonWidget>("MoveUpButton", true);
+			this.m_moveDownButton = this.Children.Find<ButtonWidget>("MoveDownButton", true);
+			this.m_scaleDownButton = this.Children.Find<ButtonWidget>("ScaleDownButton", true);
+			this.m_scaleUpButton = this.Children.Find<ButtonWidget>("ScaleUpButton", true);
+			this.m_blocksButton.Text = LanguageControl.Get(new string[] { "ContentWidgets", "CraftCamScreen", "7", ((int)CraftCamMode.Blocks).ToString() });
+			this.m_creaturesButton.Text = LanguageControl.Get(new string[] { "ContentWidgets", "CraftCamScreen", "7", ((int)CraftCamMode.Creatures).ToString() });
+			this.m_previewModel.Dragged = delegate (Vector2 delta, bool pan)
+			{
+				float size = Math.Max(1f, this.m_previewModel.ActualSize.X);
+				if (pan)
+				{
+					this.m_modelOffset.X = Math.Max(-0.5f, Math.Min(0.5f, this.m_modelOffset.X + delta.X / size * 0.35f));
+				}
+				else if (delta.X != 0f)
+				{
+					this.m_modelYaw = (this.m_modelYaw + delta.X * 0.5f + 360f) % 360f;
+					this.m_modelAtPreset = false;
+				}
+				this.m_modelOffset.Y = Math.Max(-0.5f, Math.Min(0.5f, this.m_modelOffset.Y - delta.Y / size * 0.35f));
+				this.UpdateModelPreview();
+			};
+			this.m_previewModel.Scrolled = delegate (float scroll)
+			{
+				this.m_modelScale = Math.Max(0.4f, Math.Min(3f, this.m_modelScale * (float)Math.Pow(1.15, scroll)));
+				this.UpdateModelPreview();
+			};
 
 			this.m_categories.Add(null);
 			this.m_categories.AddRange(BlocksManager.Categories);
@@ -94,7 +177,7 @@ namespace CraftCam
 			}
 			this.m_searchBox.TextChanged += delegate (TextBoxWidget textBox)
 			{
-				if (this.m_modeIndex == 0)
+				if (this.m_mode == CraftCamMode.Blocks)
 				{
 					this.PopulateBlocksList();
 				}
@@ -151,6 +234,7 @@ namespace CraftCam
 				this.SelectCreature((BestiaryCreatureInfo)item);
 			};
 			this.UpdateExportButtonsText();
+			this.UpdateViewButtonText();
 		}
 
 		public override void Enter(object[] parameters)
@@ -166,12 +250,12 @@ namespace CraftCam
 		{
 			if (this.m_blocksButton.IsClicked)
 			{
-				this.SetMode(0);
+				this.SetMode(this.m_modes[0]);
 			}
 
 			if (this.m_creaturesButton.IsClicked)
 			{
-				this.SetMode(1);
+				this.SetMode(this.m_modes[1]);
 			}
 
 			if (this.m_sizeButton.IsClicked)
@@ -182,8 +266,62 @@ namespace CraftCam
 
 			if (this.m_backgroundButton.IsClicked)
 			{
-				this.m_backgroundIndex = (this.m_backgroundIndex + 1) % 2;
+				this.m_background = this.m_backgrounds[((int)this.m_background + 1) % this.m_backgrounds.Length];
 				this.UpdateExportButtonsText();
+			}
+
+			if (this.m_mode == CraftCamMode.Creatures)
+			{
+				if (this.m_viewButton.IsClicked)
+				{
+					int index = ((int)this.m_modelView + 1) % this.m_modelViews.Length;
+					this.SetModelView(this.m_modelViews[index]);
+				}
+
+				if (this.m_centerButton.IsClicked)
+				{
+					this.m_modelOffset = Vector2.Zero;
+					this.m_modelScale = 1f;
+					this.SetModelView(ModelView.Front);
+				}
+
+				if (this.m_rotateLeftButton.IsClicked)
+				{
+					this.m_modelYaw = (this.m_modelYaw + 345f) % 360f;
+					this.m_modelAtPreset = false;
+					this.UpdateModelPreview();
+				}
+
+				if (this.m_rotateRightButton.IsClicked)
+				{
+					this.m_modelYaw = (this.m_modelYaw + 15f) % 360f;
+					this.m_modelAtPreset = false;
+					this.UpdateModelPreview();
+				}
+
+				if (this.m_moveUpButton.IsClicked)
+				{
+					this.m_modelOffset.Y = Math.Min(0.5f, this.m_modelOffset.Y + 0.05f);
+					this.UpdateModelPreview();
+				}
+
+				if (this.m_moveDownButton.IsClicked)
+				{
+					this.m_modelOffset.Y = Math.Max(-0.5f, this.m_modelOffset.Y - 0.05f);
+					this.UpdateModelPreview();
+				}
+
+				if (this.m_scaleDownButton.IsClicked)
+				{
+					this.m_modelScale = Math.Max(0.4f, this.m_modelScale / 1.15f);
+					this.UpdateModelPreview();
+				}
+
+				if (this.m_scaleUpButton.IsClicked)
+				{
+					this.m_modelScale = Math.Min(3f, this.m_modelScale * 1.15f);
+					this.UpdateModelPreview();
+				}
 			}
 
 			// Exportar bloque seleccionado.
@@ -191,11 +329,11 @@ namespace CraftCam
 			{
 				try
 				{
-					string path = (this.m_modeIndex == 0) ? this.ExportBlockIcon(this.m_selectedValue) : this.ExportCreature(this.m_selectedCreature);
+					string path = (this.m_mode == CraftCamMode.Blocks) ? this.ExportBlockIcon(this.m_selectedValue) : this.ExportCreature(this.m_selectedCreature);
 
 					DialogsManager.ShowDialog(null, new MessageDialog(
 						"CraftCam",
-						string.Format(LanguageControl.Get("CraftCamScreen", 7), path),
+						string.Format(LanguageControl.Get("CraftCamScreen", 6), path),
 						LanguageControl.Ok,
 						null,
 						null
@@ -218,11 +356,11 @@ namespace CraftCam
 			{
 				try
 				{
-					int count = (this.m_modeIndex == 0) ? this.ExportAllBlockIcons() : this.ExportAllCreatures();
+					int count = (this.m_mode == CraftCamMode.Blocks) ? this.ExportAllBlockIcons() : this.ExportAllCreatures();
 
 					DialogsManager.ShowDialog(null, new MessageDialog(
 						"CraftCam",
-						string.Format(LanguageControl.Get("CraftCamScreen", (this.m_modeIndex == 0) ? 8 : 11), count, (this.m_modeIndex == 0) ? ExportDir : CreaturesExportDir),
+						string.Format(LanguageControl.Get("CraftCamScreen", (this.m_mode == CraftCamMode.Blocks) ? 7 : 10), count, (this.m_mode == CraftCamMode.Blocks) ? ExportDir : CreaturesExportDir),
 						LanguageControl.Ok,
 						null,
 						null
@@ -304,16 +442,17 @@ namespace CraftCam
 			}
 		}
 
-		public void SetMode(int mode)
+		public void SetMode(CraftCamMode mode)
 		{
-			this.m_modeIndex = mode;
-			this.m_modeTitleLabel.Text = LanguageControl.GetContentWidgets("CraftCamScreen", (mode == 0) ? 1 : 8);
-			this.m_categoriesPanel.IsVisible = (mode == 0);
-			this.m_blocksList.IsVisible = (mode == 0);
-			this.m_creaturesList.IsVisible = (mode == 1);
-			this.m_previewIcon.IsVisible = (mode == 0);
-			this.m_previewModel.IsVisible = (mode == 1);
-			if (mode == 0)
+			this.m_mode = mode;
+			this.m_modeTitleLabel.Text = (mode == CraftCamMode.Blocks) ? LanguageControl.GetContentWidgets("CraftCamScreen", 1) : LanguageControl.Get(new string[] { "ContentWidgets", "CraftCamScreen", "7", ((int)mode).ToString() });
+			this.m_categoriesPanel.IsVisible = (mode == CraftCamMode.Blocks);
+			this.m_blocksList.IsVisible = (mode == CraftCamMode.Blocks);
+			this.m_creaturesList.IsVisible = (mode == CraftCamMode.Creatures);
+			this.m_previewIcon.IsVisible = (mode == CraftCamMode.Blocks);
+			this.m_previewModel.IsVisible = (mode == CraftCamMode.Creatures);
+			this.m_modelPanel.IsVisible = (mode == CraftCamMode.Creatures);
+			if (mode == CraftCamMode.Blocks)
 			{
 				this.PopulateBlocksList();
 			}
@@ -338,27 +477,27 @@ namespace CraftCam
 					if (displayName.StartsWith('[') && displayName.EndsWith(']'))
 					{
 						string[] array = displayName.Substring(1, displayName.Length - 2).Split(':', StringSplitOptions.RemoveEmptyEntries);
-						displayName = LanguageControl.GetDatabase("DisplayName", array[1]);
+						displayName = (array.Length > 1) ? LanguageControl.GetDatabase("DisplayName", array[1]) : string.Empty;
 					}
 					if (string.IsNullOrEmpty(displayName))
 					{
-						continue;
+						displayName = valuesDictionary.DatabaseObject.Name;
 					}
-					int order = -1;
+					// Incluye los personajes ocultos (sin huevo o EggTypeIndex negativo), al final.
+					int order = int.MaxValue;
 					ValuesDictionary eggValues = valuesDictionary.GetValue<ValuesDictionary>("CreatureEggData", null);
 					ValuesDictionary playerValues = valuesDictionary.GetValue<ValuesDictionary>("Player", null);
-					if (eggValues == null && playerValues == null)
+					if (playerValues != null)
 					{
-						continue;
+						order = -1;
 					}
-					if (eggValues != null)
+					else if (eggValues != null)
 					{
 						int eggTypeIndex = eggValues.GetValue<int>("EggTypeIndex");
-						if (eggTypeIndex < 0)
+						if (eggTypeIndex >= 0)
 						{
-							continue;
+							order = eggTypeIndex;
 						}
-						order = eggTypeIndex;
 					}
 					ValuesDictionary modelValues = DatabaseManager.FindValuesDictionaryForComponent(valuesDictionary, typeof(ComponentCreatureModel));
 					if (modelValues == null || string.IsNullOrEmpty(modelValues.GetValue<string>("ModelName")))
@@ -393,7 +532,7 @@ namespace CraftCam
 				this.m_creaturesList.AddItem(info);
 			}
 
-			this.m_blocksCountLabel.Text = string.Format(LanguageControl.Get("CraftCamScreen", 9), this.m_creaturesList.Items.Count);
+			this.m_blocksCountLabel.Text = string.Format(LanguageControl.Get("CraftCamScreen", 8), this.m_creaturesList.Items.Count);
 
 			if (this.m_creaturesList.Items.Count > 0)
 			{
@@ -402,15 +541,61 @@ namespace CraftCam
 			else
 			{
 				this.m_selectedCreature = null;
-				this.m_blockNameLabel.Text = LanguageControl.Get("CraftCamScreen", 10);
+				this.m_blockNameLabel.Text = LanguageControl.Get("CraftCamScreen", 9);
 			}
 		}
 
 		public void SelectCreature(BestiaryCreatureInfo info)
 		{
 			this.m_selectedCreature = info;
-			BestiaryScreen.SetupBestiaryModelWidget(info, this.m_previewModel, new Vector3(-1f, 0f, -1f), false, false);
+			this.UpdateModelPreview();
 			this.m_blockNameLabel.Text = info.DisplayName;
+		}
+
+		public void SetModelView(ModelView view)
+		{
+			this.m_modelView = view;
+			this.m_modelYaw = this.m_modelViewAngles[(int)view];
+			this.m_modelAtPreset = true;
+			this.UpdateModelPreview();
+		}
+
+		public void UpdateModelPreview()
+		{
+			if (this.m_selectedCreature != null)
+			{
+				BestiaryScreen.SetupBestiaryModelWidget(this.m_selectedCreature, this.m_previewModel, new Vector3(-1f, 0f, -1f), false, false);
+				this.ApplyModelTransform(this.m_previewModel);
+			}
+			this.UpdateViewButtonText();
+		}
+
+		public void ApplyModelTransform(ModelWidget modelWidget)
+		{
+			Vector3 center = modelWidget.ViewTarget;
+			float distance = (modelWidget.ViewPosition - center).Length();
+			modelWidget.ViewPosition = center + Vector3.Normalize(new Vector3(0f, 0.08f, -1f)) * distance;
+			modelWidget.ViewTarget = center;
+			float yawRadians = (float)(this.m_modelYaw * Math.PI / 180.0);
+			modelWidget.ModelMatrix =
+				Matrix.CreateTranslation(-center.X, -center.Y, -center.Z) *
+				Matrix.CreateScale(this.m_modelScale, this.m_modelScale, this.m_modelScale) *
+				Matrix.CreateRotationY(yawRadians) *
+				Matrix.CreateTranslation(center + new Vector3(-this.m_modelOffset.X, this.m_modelOffset.Y, 0f) * distance);
+		}
+
+		public void UpdateViewButtonText()
+		{
+			string viewText;
+			if (this.m_modelAtPreset)
+			{
+				viewText = LanguageControl.Get(new string[] { "CraftCamScreen", "11", ((int)this.m_modelView).ToString() });
+			}
+			else
+			{
+				viewText = string.Format(LanguageControl.Get("CraftCamScreen", 13), (int)this.m_modelYaw);
+			}
+			this.m_viewButton.Text = string.Format(LanguageControl.Get("CraftCamScreen", 12), viewText);
 		}
 
 		public string GetCategoryText(string category)
@@ -490,18 +675,18 @@ namespace CraftCam
 			this.m_sizeButton.Text = string.Format(LanguageControl.Get("CraftCamScreen", 3), size, size);
 
 			this.m_backgroundButton.Text = string.Format(LanguageControl.Get("CraftCamScreen", 4),
-	LanguageControl.Get("CraftCamScreen", (this.m_backgroundIndex == 0) ? 5 : 6));
+	LanguageControl.Get(new string[] { "CraftCamScreen", "5", ((int)this.m_background).ToString() }));
 
 			// Actualizar fondo del visor.
 			this.m_previewBackground.CenterColor =
-				(this.m_backgroundIndex == 1)
+				(this.m_background == CraftCamBackground.Black)
 				? Color.Black
 				: new Color(0, 0, 0, 140);
 		}
 
 		public Color GetBackgroundColor()
 		{
-			if (this.m_backgroundIndex == 1)
+			if (this.m_background == CraftCamBackground.Black)
 			{
 				return Color.Black;
 			}
@@ -569,7 +754,7 @@ namespace CraftCam
 			{
 				filename = block.GetType().Name;
 			}
-			filename += (this.m_backgroundIndex == 0) ? "_transparent" : "_black";
+			filename += (this.m_background == CraftCamBackground.Transparent) ? "_transparent" : "_black";
 			string path = Storage.CombinePaths(new string[] { ExportDir, filename + ".png" });
 			if (!overwrite)
 			{
@@ -582,7 +767,7 @@ namespace CraftCam
 			}
 			using (Stream stream = Storage.OpenFile(path, OpenFileMode.Create))
 			{
-				Image.Save(renderTarget.GetData(new Rectangle(0, 0, renderTarget.Width, renderTarget.Height)), stream, ImageFileFormat.Png, this.m_backgroundIndex == 0, false);
+				Image.Save(renderTarget.GetData(new Rectangle(0, 0, renderTarget.Width, renderTarget.Height)), stream, ImageFileFormat.Png, this.m_background == CraftCamBackground.Transparent, false);
 			}
 			return path;
 		}
@@ -617,6 +802,7 @@ namespace CraftCam
 			ModelWidget modelWidget = new ModelWidget();
 			modelWidget.Size = new Vector2(size, size);
 			BestiaryScreen.SetupBestiaryModelWidget(info, modelWidget, new Vector3(-1f, 0f, -1f), false, false);
+			this.ApplyModelTransform(modelWidget);
 			Widget.LayoutWidgetsHierarchy(modelWidget, new Vector2(size, size));
 			RenderTarget2D previousRenderTarget = Display.RenderTarget;
 			try
@@ -647,7 +833,8 @@ namespace CraftCam
 			{
 				filename = info.EntityValuesDictionary.DatabaseObject.Name;
 			}
-			filename += (this.m_backgroundIndex == 0) ? "_transparent" : "_black";
+			filename += "_" + (this.m_modelAtPreset ? this.m_modelView.ToString().ToLowerInvariant() : ((int)this.m_modelYaw) + "deg");
+			filename += (this.m_background == CraftCamBackground.Transparent) ? "_transparent" : "_black";
 			string path = Storage.CombinePaths(new string[] { CreaturesExportDir, filename + ".png" });
 			if (!overwrite)
 			{
@@ -660,7 +847,7 @@ namespace CraftCam
 			}
 			using (Stream stream = Storage.OpenFile(path, OpenFileMode.Create))
 			{
-				Image.Save(renderTarget.GetData(new Rectangle(0, 0, renderTarget.Width, renderTarget.Height)), stream, ImageFileFormat.Png, this.m_backgroundIndex == 0, false);
+				Image.Save(renderTarget.GetData(new Rectangle(0, 0, renderTarget.Width, renderTarget.Height)), stream, ImageFileFormat.Png, this.m_background == CraftCamBackground.Transparent, false);
 			}
 			return path;
 		}
