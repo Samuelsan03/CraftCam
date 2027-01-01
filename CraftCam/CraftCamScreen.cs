@@ -217,10 +217,11 @@ namespace CraftCam
 				BestiaryCreatureInfo info = (BestiaryCreatureInfo)item;
 				StackPanelWidget itemWidget = new StackPanelWidget();
 				itemWidget.Direction = LayoutDirection.Horizontal;
-				ModelWidget modelWidget = new ModelWidget();
+				CraftCamModelWidget modelWidget = new CraftCamModelWidget();
 				modelWidget.Size = new Vector2(56f, 56f);
 				modelWidget.VerticalAlignment = WidgetAlignment.Center;
-				BestiaryScreen.SetupBestiaryModelWidget(info, modelWidget, new Vector3(-1f, 0f, -1f), false, false);
+				modelWidget.IsHitTestVisible = false;
+				modelWidget.SetModel(info.ModelName, info.TextureOverride, new Vector3(-1f, 0f, -1f));
 				itemWidget.Children.Add(modelWidget);
 				CanvasWidget spacerWidget = new CanvasWidget();
 				spacerWidget.Size = new Vector2(10f, 0f);
@@ -569,13 +570,13 @@ namespace CraftCam
 		{
 			if (this.m_selectedCreature != null)
 			{
-				BestiaryScreen.SetupBestiaryModelWidget(this.m_selectedCreature, this.m_previewModel, new Vector3(-1f, 0f, -1f), false, false);
+				this.m_previewModel.SetModel(this.m_selectedCreature.ModelName, this.m_selectedCreature.TextureOverride, new Vector3(-1f, 0f, -1f));
 				this.ApplyModelTransform(this.m_previewModel);
 			}
 			this.UpdateViewButtonText();
 		}
 
-		public void ApplyModelTransform(ModelWidget modelWidget)
+		public void ApplyModelTransform(CraftCamModelWidget modelWidget)
 		{
 			Vector3 center = modelWidget.ViewTarget;
 			float distance = (modelWidget.ViewPosition - center).Length();
@@ -806,9 +807,9 @@ namespace CraftCam
 		public string ExportCreature(BestiaryCreatureInfo info, RenderTarget2D renderTarget, bool overwrite)
 		{
 			int size = renderTarget.Width;
-			ModelWidget modelWidget = new ModelWidget();
+			CraftCamModelWidget modelWidget = new CraftCamModelWidget();
 			modelWidget.Size = new Vector2(size, size);
-			BestiaryScreen.SetupBestiaryModelWidget(info, modelWidget, new Vector3(-1f, 0f, -1f), false, false);
+			modelWidget.SetModel(info.ModelName, info.TextureOverride, new Vector3(-1f, 0f, -1f));
 			this.ApplyModelTransform(modelWidget);
 			Widget.LayoutWidgetsHierarchy(modelWidget, new Vector2(size, size));
 			RenderTarget2D previousRenderTarget = Display.RenderTarget;
