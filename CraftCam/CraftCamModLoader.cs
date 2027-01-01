@@ -1,3 +1,4 @@
+using System;
 using Engine;
 using Game;
 
@@ -5,16 +6,38 @@ namespace CraftCam
 {
 	public class CraftCamModLoader : ModLoader
 	{
+		public MainMenuScreen m_mainMenuScreen;
+		public BevelledButtonWidget m_button;
+
 		public override void __ModInitialize()
 		{
 			ModsManager.RegisterHook("OnMainMenuScreenCreated", this);
+			ModsManager.RegisterHook("AfterWidgetUpdate", this);
 		}
 
 		public override void OnMainMenuScreenCreated(MainMenuScreen mainMenuScreen, StackPanelWidget leftBottomBar, StackPanelWidget rightBottomBar)
 		{
-			if (rightBottomBar != null && rightBottomBar.Children.Find<BevelledButtonWidget>("CraftCamButton", false) == null)
+			this.m_mainMenuScreen = mainMenuScreen;
+			if (rightBottomBar != null)
 			{
-				rightBottomBar.Children.Add(CreateCraftCamButton());
+				this.m_button = rightBottomBar.Children.Find<BevelledButtonWidget>("CraftCamButton", false);
+				if (this.m_button == null)
+				{
+					this.m_button = CreateCraftCamButton();
+					rightBottomBar.Children.Add(this.m_button);
+				}
+			}
+		}
+
+		public override void AfterWidgetUpdate(Widget widget)
+		{
+			if (widget == this.m_mainMenuScreen && this.m_button != null && this.m_button.IsClicked)
+			{
+				if (!ScreensManager.m_screens.ContainsKey("CraftCamMenu"))
+				{
+					ScreensManager.m_screens["CraftCamMenu"] = new CraftCamMenuScreen();
+				}
+				ScreensManager.SwitchScreen("CraftCamMenu", Array.Empty<object>());
 			}
 		}
 
