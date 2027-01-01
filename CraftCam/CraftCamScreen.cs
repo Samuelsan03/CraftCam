@@ -130,29 +130,57 @@ namespace CraftCam
 				this.UpdateExportButtonsText();
 			}
 
+			// Exportar bloque seleccionado.
 			if (this.m_exportButton.IsClicked)
 			{
 				try
 				{
 					string path = this.ExportBlockIcon(this.m_selectedValue);
-					DialogsManager.ShowDialog(null, new MessageDialog("CraftCam", "Exported:\n" + path, LanguageControl.Ok, null, null));
+
+					DialogsManager.ShowDialog(null, new MessageDialog(
+						"CraftCam",
+						string.Format(LanguageControl.Get("CraftCamScreen", 7), path),
+						LanguageControl.Ok,
+						null,
+						null
+					));
 				}
 				catch (Exception ex)
 				{
-					DialogsManager.ShowDialog(null, new MessageDialog("CraftCam", ex.Message, LanguageControl.Ok, null, null));
+					DialogsManager.ShowDialog(null, new MessageDialog(
+						"CraftCam",
+						ex.Message,
+						LanguageControl.Ok,
+						null,
+						null
+					));
 				}
 			}
 
+			// Exportar todos los bloques.
 			if (this.m_exportAllButton.IsClicked)
 			{
 				try
 				{
 					int count = this.ExportAllBlockIcons();
-					DialogsManager.ShowDialog(null, new MessageDialog("CraftCam", "Exported " + count + " icons:\n" + ExportDir, LanguageControl.Ok, null, null));
+
+					DialogsManager.ShowDialog(null, new MessageDialog(
+						"CraftCam",
+						string.Format(LanguageControl.Get("CraftCamScreen", 8), count, ExportDir),
+						LanguageControl.Ok,
+						null,
+						null
+					));
 				}
 				catch (Exception ex)
 				{
-					DialogsManager.ShowDialog(null, new MessageDialog("CraftCam", ex.Message, LanguageControl.Ok, null, null));
+					DialogsManager.ShowDialog(null, new MessageDialog(
+						"CraftCam",
+						ex.Message,
+						LanguageControl.Ok,
+						null,
+						null
+					));
 				}
 			}
 
@@ -208,7 +236,7 @@ namespace CraftCam
 			}
 
 			// Actualizar contador de bloques.
-			this.m_blocksCountLabel.Text = list.Count + " blocks";
+			this.m_blocksCountLabel.Text = string.Format(LanguageControl.Get("CraftCamScreen", 1), list.Count);
 
 			if (list.Count > 0)
 			{
@@ -216,7 +244,7 @@ namespace CraftCam
 			}
 			else
 			{
-				this.m_blockNameLabel.Text = "No blocks found";
+				this.m_blockNameLabel.Text = LanguageControl.Get("CraftCamScreen", 2);
 			}
 		}
 
@@ -294,10 +322,10 @@ namespace CraftCam
 		{
 			int size = this.m_exportSizes[this.m_exportSizeIndex];
 
-			this.m_sizeButton.Text = "Size: " + size + "x" + size;
+			this.m_sizeButton.Text = string.Format(LanguageControl.Get("CraftCamScreen", 3), size, size);
 
-			this.m_backgroundButton.Text = "Background: " +
-				((this.m_backgroundIndex == 0) ? "Transparent" : "Black");
+			this.m_backgroundButton.Text = string.Format(LanguageControl.Get("CraftCamScreen", 4),
+	LanguageControl.Get("CraftCamScreen", (this.m_backgroundIndex == 0) ? 5 : 6));
 
 			// Actualizar fondo del visor.
 			this.m_previewBackground.CenterColor =
