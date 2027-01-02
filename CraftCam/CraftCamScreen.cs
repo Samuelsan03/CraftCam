@@ -456,7 +456,8 @@ namespace CraftCam
 		public void SetMode(CraftCamMode mode)
 		{
 			this.m_mode = mode;
-			this.m_modeTitleLabel.Text = (mode == CraftCamMode.Blocks) ? LanguageControl.GetContentWidgets("CraftCamScreen", 1) : LanguageControl.Get(new string[] { "ContentWidgets", "CraftCamScreen", "7", ((int)mode).ToString() });
+			this.Children.Find<LabelWidget>("TopBar.Label", true).Text = LanguageControl.GetContentWidgets("CraftCamScreen", (mode == CraftCamMode.Blocks) ? 2 : 3);
+			this.m_modeTitleLabel.Text = (mode == CraftCamMode.Blocks) ? LanguageControl.GetContentWidgets("CraftCamScreen", 4) : LanguageControl.Get(new string[] { "ContentWidgets", "CraftCamScreen", "10", ((int)mode).ToString() });
 			this.m_categoriesPanel.IsVisible = (mode == CraftCamMode.Blocks);
 			this.m_blocksList.IsVisible = (mode == CraftCamMode.Blocks);
 			this.m_creaturesList.IsVisible = (mode == CraftCamMode.Creatures);
