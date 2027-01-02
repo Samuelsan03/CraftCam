@@ -4,7 +4,10 @@
     "2": "No blocks found",
     "3": "Size: {0}x{1}",
     "4": "Background: {0}",
-    "5": ["Transparent", "Black"],
+    "5": [
+      "Transparent", 
+      "Black"
+    ],
     "6": "Exported:\n{0}",
     "7": "Exported {0} icons:\n{1}",
     "8": "{0} creatures",
@@ -25,17 +28,23 @@
     "14": "Hidden: {0}"
   },
   "ContentWidgets": {
-    "CraftCamScreen": {
-      "1": "Block Icons",
-      "2": "Search:",
-      "3": "Categories",
-      "4": "Preview",
-      "5": "Export",
-      "6": "Export All",
-      "7": ["Blocks", "Creatures"],
-      "8": "Center",
-      "9": "Move",
-      "10": "Rotate"
-    }
+   "CraftCamScreen": {
+    "1": "Icon Studio",
+    "2": "Block Studio",
+    "3": "Creature Studio",
+    "4": "Block Icons",
+    "5": "Search:",
+    "6": "Categories",
+    "7": "Preview",
+    "8": "Export",
+    "9": "Export All",
+    "10": [
+      "Blocks", 
+      "Creatures"
+    ],
+    "11": "Center",
+    "12": "Move",
+    "13": "Rotate"
   }
+ }
 }
