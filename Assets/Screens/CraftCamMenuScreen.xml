@@ -1,26 +1,69 @@
+
 <Screen xmlns="runtime-namespace:Game">
 
   <PanoramaWidget />
 
   <StackPanelWidget Direction="Horizontal">
 
-    <CanvasWidget Style="{Widgets/TopBarContents}" >
+    <CanvasWidget Style="{Widgets/TopBarContents}">
       <LabelWidget Name="TopBar.Label" Text="CraftCam" />
     </CanvasWidget>
 
     <CanvasWidget Size="Infinity, Infinity">
-      <CanvasWidget Size="470, 390" HorizontalAlignment="Center" VerticalAlignment="Center">
-        <BevelledRectangleWidget CenterColor="38, 36, 40, 235" BevelColor="232, 163, 61, 160" BevelSize="2" RoundingRadius="8" />
-        <StackPanelWidget Direction="Vertical" Margin="35, 28">
-          <RectangleWidget Size="54, 54" HorizontalAlignment="Center" Subtexture="{Textures/Gui/camera icon}" OutlineColor="0, 0, 0, 0" FillColor="255, 190, 80" TextureLinearFilter="true" />
-          <CanvasWidget Size="0, 8" />
-          <LabelWidget Text="CraftCam" HorizontalAlignment="Center" FontScale="1.8" Color="255, 190, 80" DropShadow="true" />
-          <CanvasWidget Size="0, 8" />
-          <BevelledRectangleWidget Size="180, 3" HorizontalAlignment="Center" CenterColor="232, 163, 61" BevelColor="232, 163, 61" BevelSize="0" ShadowColor="0, 0, 0, 0" />
-          <CanvasWidget Size="0, 28" />
-          <BevelledButtonWidget Name="BlocksButton" Size="340, 64" HorizontalAlignment="Center" FontScale="0.95" CenterColor="62, 60, 66" BevelColor="232, 163, 61" />
-          <CanvasWidget Size="0, 12" />
-          <BevelledButtonWidget Name="CreaturesButton" Size="340, 64" HorizontalAlignment="Center" FontScale="0.95" CenterColor="62, 60, 66" BevelColor="232, 163, 61" />
+      <CanvasWidget Size="780, 540" HorizontalAlignment="Center" VerticalAlignment="Center">
+
+        <!-- Fondo casi transparente -->
+        <BevelledRectangleWidget Margin4="18, 18, 18, 18" CenterColor="20, 18, 24, 150" BevelColor="20, 18, 24, 0" BevelSize="0" RoundingRadius="18" ShadowColor="0, 0, 0, 0" />
+
+        <!-- Esquinas del visor -->
+        <BevelledRectangleWidget Size="64, 6" HorizontalAlignment="Near" VerticalAlignment="Near" CenterColor="255, 190, 80" BevelColor="255, 190, 80" BevelSize="0" ShadowColor="0, 0, 0, 0" />
+        <BevelledRectangleWidget Size="6, 64" HorizontalAlignment="Near" VerticalAlignment="Near" CenterColor="255, 190, 80" BevelColor="255, 190, 80" BevelSize="0" ShadowColor="0, 0, 0, 0" />
+        <BevelledRectangleWidget Size="64, 6" HorizontalAlignment="Far" VerticalAlignment="Near" CenterColor="255, 190, 80" BevelColor="255, 190, 80" BevelSize="0" ShadowColor="0, 0, 0, 0" />
+        <BevelledRectangleWidget Size="6, 64" HorizontalAlignment="Far" VerticalAlignment="Near" CenterColor="255, 190, 80" BevelColor="255, 190, 80" BevelSize="0" ShadowColor="0, 0, 0, 0" />
+        <BevelledRectangleWidget Size="64, 6" HorizontalAlignment="Near" VerticalAlignment="Far" CenterColor="255, 190, 80" BevelColor="255, 190, 80" BevelSize="0" ShadowColor="0, 0, 0, 0" />
+        <BevelledRectangleWidget Size="6, 64" HorizontalAlignment="Near" VerticalAlignment="Far" CenterColor="255, 190, 80" BevelColor="255, 190, 80" BevelSize="0" ShadowColor="0, 0, 0, 0" />
+        <BevelledRectangleWidget Size="64, 6" HorizontalAlignment="Far" VerticalAlignment="Far" CenterColor="255, 190, 80" BevelColor="255, 190, 80" BevelSize="0" ShadowColor="0, 0, 0, 0" />
+        <BevelledRectangleWidget Size="6, 64" HorizontalAlignment="Far" VerticalAlignment="Far" CenterColor="255, 190, 80" BevelColor="255, 190, 80" BevelSize="0" ShadowColor="0, 0, 0, 0" />
+
+        <StackPanelWidget Direction="Vertical" Margin="48, 40">
+
+          <!-- Título sin cámara -->
+          <LabelWidget Text="CraftCam" HorizontalAlignment="Center" FontScale="2.0" Color="255, 190, 80" DropShadow="true" />
+
+          <CanvasWidget Size="0, 14" />
+
+          <BevelledRectangleWidget Size="240, 3" HorizontalAlignment="Center" CenterColor="232, 163, 61, 160" BevelColor="232, 163, 61, 160" BevelSize="0" ShadowColor="0, 0, 0, 0" />
+
+          <CanvasWidget Size="0, 36" />
+
+          <!-- Tarjetas con texturas -->
+          <StackPanelWidget Direction="Horizontal">
+
+            <BevelledButtonWidget Name="BlocksButton" Size="330, 230" CenterColor="38, 36, 40, 235" BevelColor="232, 163, 61">
+              <RectangleWidget Size="128, 128" Margin="0, 24" HorizontalAlignment="Center" VerticalAlignment="Near" Subtexture="{Textures/block}" OutlineColor="0, 0, 0, 0" FillColor="255, 255, 255" TextureLinearFilter="true" BlendState="NonPremultiplied" />
+              <LabelWidget Name="BlocksLabel" Margin="0, 22" HorizontalAlignment="Center" VerticalAlignment="Far" FontScale="1.1" DropShadow="true" />
+            </BevelledButtonWidget>
+
+            <CanvasWidget Size="24, 0" />
+
+            <BevelledButtonWidget Name="CreaturesButton" Size="330, 230" CenterColor="38, 36, 40, 235" BevelColor="232, 163, 61">
+              <RectangleWidget Size="94, 140" Margin="0, 14" HorizontalAlignment="Center" VerticalAlignment="Near" Subtexture="{Textures/human icon}" OutlineColor="0, 0, 0, 0" FillColor="255, 255, 255" TextureLinearFilter="true" BlendState="NonPremultiplied" />
+              <LabelWidget Name="CreaturesLabel" Margin="0, 22" HorizontalAlignment="Center" VerticalAlignment="Far" FontScale="1.1" DropShadow="true" />
+            </BevelledButtonWidget>
+
+          </StackPanelWidget>
+
+          <CanvasWidget Size="0, 34" />
+
+          <!-- Indicadores inferiores -->
+          <StackPanelWidget Direction="Horizontal" HorizontalAlignment="Center">
+            <BevelledRectangleWidget Size="10, 10" VerticalAlignment="Center" CenterColor="232, 163, 61, 120" BevelColor="232, 163, 61, 120" BevelSize="0" RoundingRadius="5" ShadowColor="0, 0, 0, 0" />
+            <CanvasWidget Size="12, 0" />
+            <BevelledRectangleWidget Size="14, 14" VerticalAlignment="Center" CenterColor="255, 190, 80" BevelColor="255, 190, 80" BevelSize="0" RoundingRadius="7" ShadowColor="0, 0, 0, 0" />
+            <CanvasWidget Size="12, 0" />
+            <BevelledRectangleWidget Size="10, 10" VerticalAlignment="Center" CenterColor="232, 163, 61, 120" BevelColor="232, 163, 61, 120" BevelSize="0" RoundingRadius="5" ShadowColor="0, 0, 0, 0" />
+          </StackPanelWidget>
+
         </StackPanelWidget>
       </CanvasWidget>
     </CanvasWidget>
