@@ -1,10 +1,14 @@
+
 {
   "CraftCamScreen": {
     "1": "{0} bloques",
     "2": "No se encontraron bloques",
     "3": "Tamaño: {0}x{1}",
     "4": "Fondo: {0}",
-    "5": ["Transparente", "Negro"],
+    "5": [
+      "Transparente",
+      "Negro"
+    ],
     "6": "Exportado:\n{0}",
     "7": "Se exportaron {0} iconos:\n{1}",
     "8": "{0} criaturas",
@@ -26,16 +30,22 @@
   },
   "ContentWidgets": {
     "CraftCamScreen": {
-      "1": "Iconos de bloques",
-      "2": "Buscar:",
-      "3": "Categorías",
-      "4": "Vista previa",
-      "5": "Exportar",
-      "6": "Exportar todo",
-      "7": ["Bloques", "Criaturas"],
-      "8": "Centro",
-      "9": "Mover",
-      "10": "Rotar"
+      "1": "Estudio de iconos",
+      "2": "Estudio de bloques",
+      "3": "Estudio de criaturas",
+      "4": "Iconos de bloques",
+      "5": "Buscar:",
+      "6": "Categorías",
+      "7": "Vista previa",
+      "8": "Exportar",
+      "9": "Exportar todo",
+      "10": [
+        "Bloques",
+        "Criaturas"
+      ],
+      "11": "Centrar",
+      "12": "Mover",
+      "13": "Rotar"
     }
   }
 }
