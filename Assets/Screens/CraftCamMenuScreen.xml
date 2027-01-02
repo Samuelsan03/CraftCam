@@ -6,7 +6,7 @@
   <StackPanelWidget Direction="Horizontal">
 
     <CanvasWidget Style="{Widgets/TopBarContents}">
-      <LabelWidget Name="TopBar.Label" Text="CraftCam" />
+      <LabelWidget Name="TopBar.Label" Text="[CraftCamScreen:1]" />
     </CanvasWidget>
 
     <CanvasWidget Size="Infinity, Infinity">
@@ -28,7 +28,7 @@
         <StackPanelWidget Direction="Vertical" Margin="48, 40">
 
           <!-- Título sin cámara -->
-          <LabelWidget Text="CraftCam" HorizontalAlignment="Center" FontScale="2.0" Color="255, 190, 80" DropShadow="true" />
+          <LabelWidget Text="[CraftCamScreen:1]" HorizontalAlignment="Center" FontScale="2.2" Color="255, 190, 80" DropShadow="true" />
 
           <CanvasWidget Size="0, 14" />
 
