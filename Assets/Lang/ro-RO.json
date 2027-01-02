@@ -1,40 +1,51 @@
+
 {
   "CraftCamScreen": {
     "1": "{0} blocuri",
     "2": "Nu s-au găsit blocuri",
     "3": "Dimensiune: {0}x{1}",
     "4": "Fundal: {0}",
-    "5": ["Transparent", "Negru"],
+    "5": [
+      "Transparent", 
+      "Negru"
+    ],
     "6": "Exportat:\n{0}",
     "7": "S-au exportat {0} pictograme:\n{1}",
     "8": "{0} creaturi",
     "9": "Nu s-au găsit creaturi",
     "10": "S-au exportat {0} creaturi:\n{1}",
     "11": [
-    "Față", 
-    "Față-dreapta", 
-    "Dreapta", 
-    "Spate-dreapta", 
-    "Spate", "Spate-stânga", 
-    "Stânga", 
-    "Față-stânga"
-  ],
+      "Față",
+      "Față-dreapta",
+      "Dreapta",
+      "Spate-dreapta",
+      "Spate",
+      "Spate-stânga",
+      "Stânga",
+      "Față-stânga"
+    ],
     "12": "Cameră: {0}",
     "13": "{0}°",
     "14": "Ascuns: {0}"
   },
   "ContentWidgets": {
     "CraftCamScreen": {
-      "1": "Pictograme blocuri",
-      "2": "Căutare:",
-      "3": "Categorii",
-      "4": "Previzualizare",
-      "5": "Exportă",
-      "6": "Exportă tot",
-      "7": ["Blocuri", "Creaturi"],
-      "8": "Centru",
-      "9": "Sus",
-      "10": "Jos"
+      "1": "Studio de pictograme",
+      "2": "Studio de blocuri",
+      "3": "Studio de creaturi",
+      "4": "Pictograme blocuri",
+      "5": "Căutare:",
+      "6": "Categorii",
+      "7": "Previzualizare",
+      "8": "Exportă",
+      "9": "Exportă tot",
+      "10": [
+        "Blocuri", 
+        "Creaturi"
+      ],
+      "11": "Centru",
+      "12": "Mută",
+      "13": "Rotește"
     }
   }
 }
