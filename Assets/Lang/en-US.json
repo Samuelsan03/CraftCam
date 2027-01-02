@@ -10,14 +10,16 @@
     "8": "{0} creatures",
     "9": "No creatures found",
     "10": "Exported {0} creatures:\n{1}",
-    "11": ["Front", 
+    "11": [
+    "Front", 
     "Front Right", 
     "Right", 
     "Back Right", 
     "Back", 
     "Back Left", 
     "Left", 
-    "Front Left"],
+    "Front Left"
+  ],
     "12": "Camera: {0}",
     "13": "{0}°",
     "14": "Hidden: {0}"
@@ -32,8 +34,8 @@
       "6": "Export All",
       "7": ["Blocks", "Creatures"],
       "8": "Center",
-      "9": "Up",
-      "10": "Down"
+      "9": "Move",
+      "10": "Rotate"
     }
   }
 }
