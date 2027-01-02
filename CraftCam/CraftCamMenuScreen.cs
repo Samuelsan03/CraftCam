@@ -10,15 +10,18 @@ namespace CraftCam
 		public ButtonWidget m_blocksButton;
 		public ButtonWidget m_creaturesButton;
 		public Screen m_previousScreen;
-
+		public LabelWidget m_blocksLabel;
+		public LabelWidget m_creaturesLabel;
 		public CraftCamMenuScreen()
 		{
 			XElement node = ContentManager.Get<XElement>("Screens/CraftCamMenuScreen");
 			this.LoadContents(this, node);
 			this.m_blocksButton = this.Children.Find<ButtonWidget>("BlocksButton", true);
 			this.m_creaturesButton = this.Children.Find<ButtonWidget>("CreaturesButton", true);
-			this.m_blocksButton.Text = LanguageControl.Get(new string[] { "ContentWidgets", "CraftCamScreen", "7", ((int)CraftCamScreen.CraftCamMode.Blocks).ToString() });
-			this.m_creaturesButton.Text = LanguageControl.Get(new string[] { "ContentWidgets", "CraftCamScreen", "7", ((int)CraftCamScreen.CraftCamMode.Creatures).ToString() });
+			this.m_blocksLabel = this.Children.Find<LabelWidget>("BlocksLabel", true);
+			this.m_creaturesLabel = this.Children.Find<LabelWidget>("CreaturesLabel", true);
+			this.m_blocksLabel.Text = LanguageControl.Get(new string[] { "ContentWidgets", "CraftCamScreen", "7", ((int)CraftCamScreen.CraftCamMode.Blocks).ToString() });
+			this.m_creaturesLabel.Text = LanguageControl.Get(new string[] { "ContentWidgets", "CraftCamScreen", "7", ((int)CraftCamScreen.CraftCamMode.Creatures).ToString() });
 		}
 
 		public override void Enter(object[] parameters)
