@@ -63,8 +63,9 @@ namespace CraftCam
 		public ButtonWidget m_centerButton;
 		public ButtonWidget m_rotateLeftButton;
 		public ButtonWidget m_rotateRightButton;
-		public ButtonWidget m_moveUpButton;
-		public ButtonWidget m_moveDownButton;
+		public ButtonWidget m_rotateModeButton;
+		public ButtonWidget m_moveModeButton;
+		public bool m_moveMode;
 		public ButtonWidget m_scaleDownButton;
 		public ButtonWidget m_scaleUpButton;
 		public List<BestiaryCreatureInfo> m_creatures = new List<BestiaryCreatureInfo>();
@@ -123,13 +124,13 @@ namespace CraftCam
 			this.m_centerButton = this.Children.Find<ButtonWidget>("CenterButton", true);
 			this.m_rotateLeftButton = this.Children.Find<ButtonWidget>("RotateLeftButton", true);
 			this.m_rotateRightButton = this.Children.Find<ButtonWidget>("RotateRightButton", true);
-			this.m_moveUpButton = this.Children.Find<ButtonWidget>("MoveUpButton", true);
-			this.m_moveDownButton = this.Children.Find<ButtonWidget>("MoveDownButton", true);
+			this.m_rotateModeButton = this.Children.Find<ButtonWidget>("RotateModeButton", true);
+			this.m_moveModeButton = this.Children.Find<ButtonWidget>("MoveModeButton", true);
 			this.m_scaleDownButton = this.Children.Find<ButtonWidget>("ScaleDownButton", true);
 			this.m_scaleUpButton = this.Children.Find<ButtonWidget>("ScaleUpButton", true);
 			this.m_previewModel.Dragged = delegate (Vector2 delta, bool pan)
 			{
-				if (pan)
+				if (pan || this.m_moveMode)
 				{
 					float size = Math.Max(1f, this.m_previewModel.ActualSize.X);
 					this.m_modelOffset.X = Math.Max(-0.5f, Math.Min(0.5f, this.m_modelOffset.X + delta.X / size * 0.35f));
@@ -299,16 +300,16 @@ namespace CraftCam
 					this.UpdateModelPreview();
 				}
 
-				if (this.m_moveUpButton.IsClicked)
+				if (this.m_rotateModeButton.IsClicked)
 				{
-					this.m_modelOffset.Y = Math.Min(0.5f, this.m_modelOffset.Y + 0.05f);
-					this.UpdateModelPreview();
+					this.m_moveMode = false;
+					this.UpdateDragModeButtons();
 				}
 
-				if (this.m_moveDownButton.IsClicked)
+				if (this.m_moveModeButton.IsClicked)
 				{
-					this.m_modelOffset.Y = Math.Max(-0.5f, this.m_modelOffset.Y - 0.05f);
-					this.UpdateModelPreview();
+					this.m_moveMode = true;
+					this.UpdateDragModeButtons();
 				}
 
 				if (this.m_scaleDownButton.IsClicked)
@@ -877,6 +878,16 @@ namespace CraftCam
 				Image.Save(renderTarget.GetData(new Rectangle(0, 0, renderTarget.Width, renderTarget.Height)), stream, ImageFileFormat.Png, this.m_background == CraftCamBackground.Transparent, false);
 			}
 			return path;
+		}
+
+		public void UpdateDragModeButtons()
+		{
+			BevelledButtonWidget rotateButton = (BevelledButtonWidget)this.m_rotateModeButton;
+			BevelledButtonWidget moveButton = (BevelledButtonWidget)this.m_moveModeButton;
+			rotateButton.CenterColor = this.m_moveMode ? new Color(62, 60, 66) : new Color(176, 116, 32);
+			rotateButton.BevelColor = this.m_moveMode ? new Color(130, 118, 100) : new Color(255, 190, 80);
+			moveButton.CenterColor = this.m_moveMode ? new Color(176, 116, 32) : new Color(62, 60, 66);
+			moveButton.BevelColor = this.m_moveMode ? new Color(255, 190, 80) : new Color(130, 118, 100);
 		}
 	}
 }
